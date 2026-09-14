@@ -2,6 +2,19 @@
 
 ## Current status
 
+- `1.3.1-contest-r5` is packaged as the Linux x86_64 competition release at
+  `/home/potato/Projects/仿真/releases/daedalus-simulator/1.3.1-contest-r5/linux-x86_64`.
+  Its manifest source revision is `8474931` (retained locally as tag
+  `release-source/1.3.1-contest-r5`), and all 43 manifest entries rehashed
+  successfully. The immutable archive SHA-256 values are ZIP
+  `0b081463e55025f4997e1f1ef43c52799193b765961dfa5c659e082bfb4e9826`
+  and TAR.GZ
+  `a17e278295cb8172f19548a689124a1223ce847f8a3058b33bb137fdf18cda4b`.
+  Clean native Vulkan performance evidence at `704f16e` measured 416.667 Hz
+  main update and 199.840 Hz capture submit, exceeding the 171.190/163.228 Hz
+  gates. The package keeps SDK `1.3.1-contest-r4`, SHM v7 and ABI revision 2
+  unchanged; it adds only the simulator-owned bounded contest referee.
+
 - `1.3.1-contest-r4` is the next Linux x86_64-only competition package,
   sourced from commit `bb580f3`. It adds the participant-facing read-only
   `ContestClient::getLatestArmorHit()` API and the matching
