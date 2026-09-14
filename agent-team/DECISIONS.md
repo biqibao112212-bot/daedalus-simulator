@@ -276,3 +276,11 @@
     count. It deliberately excludes misses, unhit armor, target pose and any
     target enumeration, so it is participant hit feedback rather than an
     online-truth interface.
+49. `1.3.1-contest-r5` adds a private contest referee rather than a new SDK or
+    Scene Control operation. Shooting Range accepts exactly the first 50
+    projectile launches and normalizes valid full-size armor hits to a 100-point
+    score. Energy adjudicates the participant-facing rune side only, requires
+    two completed native rules-driven cycles, and freezes the mechanism and
+    further fire immediately after either a failure/timeout or the second
+    completion. Its score is the retained sum of physical 1--10 ring values
+    from completed cycles; the HUD is the sole participant presentation.

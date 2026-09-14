@@ -112,6 +112,10 @@ impl BigRuneScore {
         self.activated_arms != 0
     }
 
+    pub const fn total_points(&self) -> u16 {
+        self.ring_total
+    }
+
     pub const fn last_ring(&self) -> u8 {
         self.last_ring
     }

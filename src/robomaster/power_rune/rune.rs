@@ -9,8 +9,8 @@ use crate::setup::{AutoAimSceneMode, AutoAimSceneState};
 use bevy::app::Update;
 use bevy::log::info;
 use bevy::prelude::{
-    ButtonInput, Component, IntoScheduleConfigs, KeyCode, Query, Res, ResMut, Resource, Time,
-    Transform,
+    ButtonInput, Component, IntoScheduleConfigs, KeyCode, Query, Res, ResMut, Resource, SystemSet,
+    Time, Transform,
 };
 
 const MANUAL_INACTIVE_HOLD_SECS: f32 = 60.0 * 60.0;
@@ -420,6 +420,11 @@ fn rune_rotation_system(
     }
 }
 
+#[derive(SystemSet, Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum PowerRuneSystems {
+    Lifecycle,
+}
+
 #[derive(Default)]
 pub(super) struct PowerRuneUpdatePlugin;
 
@@ -439,7 +444,8 @@ impl bevy::app::Plugin for PowerRuneUpdatePlugin {
                     apply_power_rune_visuals,
                     rune_rotation_system,
                 )
-                    .chain(),
+                    .chain()
+                    .in_set(PowerRuneSystems::Lifecycle),
             );
     }
 }

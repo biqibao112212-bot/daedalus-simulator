@@ -23,6 +23,11 @@
   the latest valid vehicle-armor score with a monotonic event ID and target
   identity after the existing authoritative collision decision; it never
   reports misses, unhit armor, target pose, or arbitrary target truth.
+- `1.3.1-contest-r5` keeps the SDK and ABI unchanged. Its simulator-owned
+  contest referee caps Shooting Range at 50 projectile launches and scores
+  valid armor hits out of 50; Energy requires two completed rules-driven
+  cycles, freezing immediately with retained physical ring score on failure
+  or timeout.
 - The visible contest client starts with automatic aim disabled and supports
   direct local vehicle control: WASD/left Shift movement, arrows or
   right-mouse gimbal motion, and Space firing. Q/E controls chassis yaw in

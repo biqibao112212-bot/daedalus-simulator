@@ -5,6 +5,7 @@ use std::path::PathBuf;
 
 use crate::components::{SlapperInfantry, SubscribeAutoAim};
 use crate::config::SimulationConfig;
+use crate::contest_rules::ContestReferee;
 use crate::distribution;
 use crate::integrated_auto_aim::IntegratedAutoAimBridge;
 use crate::robomaster::prelude::{
@@ -22,8 +23,9 @@ fn create_help_text(
     scene: AutoAimSceneMode,
     big_rune_scores: &BigRuneScores,
     large_rune_active: bool,
+    referee: &ContestReferee,
 ) -> Text {
-    help_text_content(stats, scene, big_rune_scores, large_rune_active).into()
+    help_text_content(stats, scene, big_rune_scores, large_rune_active, referee).into()
 }
 
 fn help_text_content(
@@ -31,6 +33,7 @@ fn help_text_content(
     scene: AutoAimSceneMode,
     big_rune_scores: &BigRuneScores,
     large_rune_active: bool,
+    referee: &ContestReferee,
 ) -> String {
     let controls = if distribution::is_contest_release() {
         if scene == AutoAimSceneMode::Energy {
@@ -57,8 +60,13 @@ fn help_text_content(
     } else {
         String::new()
     };
+    let contest_score = if distribution::is_contest_release() {
+        referee.hud_line(stats, scene)
+    } else {
+        String::new()
+    };
     format!(
-        "total={} accurate={} pct={:.2}{big_rune_score}\n{controls}",
+        "total={} accurate={} pct={:.2}{big_rune_score}{contest_score}\n{controls}",
         stats.launch_count,
         stats.accurate_count,
         stats.accurate_pct()
@@ -83,6 +91,7 @@ pub fn update_help_text(
     stats: Res<ProjectileStatistics>,
     scene_state: Res<AutoAimSceneState>,
     big_rune_scores: Res<BigRuneScores>,
+    referee: Res<ContestReferee>,
     runes: Query<&PowerRune>,
 ) {
     for mut text in text.iter_mut() {
@@ -92,6 +101,7 @@ pub fn update_help_text(
             &big_rune_scores,
             scene_state.current == AutoAimSceneMode::Energy
                 && runes.iter().any(|rune| rune.mode() == RuneMode::Large),
+            &referee,
         );
     }
 }
@@ -312,6 +322,7 @@ mod tests {
             AutoAimSceneMode::ShootingRange,
             &BigRuneScores::default(),
             false,
+            &ContestReferee::default(),
         );
 
         assert!(text.contains("WASD Move"));
@@ -335,6 +346,7 @@ mod tests {
             AutoAimSceneMode::Energy,
             &BigRuneScores::default(),
             true,
+            &ContestReferee::default(),
         );
 
         assert!(text.contains("Left Shift Boost"));

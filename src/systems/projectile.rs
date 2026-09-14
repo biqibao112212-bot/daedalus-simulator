@@ -8,7 +8,9 @@ use crate::components::{
     ProjectilePreImpactVelocity, ProjectileSetting,
 };
 use crate::config::SimulationConfig;
+use crate::contest_rules::{ContestReferee, contest_allows_projectile_launch};
 use crate::robomaster::prelude::{Armor, ArmorRoot, Projectile};
+use crate::setup::AutoAimSceneState;
 use crate::statistic::ProjectileStatistics;
 use crate::telemetry::{
     PendingAutoAimShotContext, ProjectileImpactRecorded, ProjectileKinematics, ProjectileTelemetry,
@@ -41,6 +43,8 @@ pub fn projectile_launch(
     time: Res<Time>,
     mut cooldown: ResMut<ProjectileCooldown>,
     mut stats: ResMut<ProjectileStatistics>,
+    scene: Res<AutoAimSceneState>,
+    referee: Res<ContestReferee>,
     mut telemetry: ResMut<ProjectileTelemetry>,
     pending_auto_aim: Option<Res<PendingAutoAimShotContext>>,
     config: Res<SimulationConfig>,
@@ -57,6 +61,12 @@ pub fn projectile_launch(
     >,
     launch_offset: Single<&Transform, (With<Controlled>, With<InfantryLaunchOffset>)>,
 ) {
+    if !contest_allows_projectile_launch(&scene, &referee, &stats) {
+        if pending_auto_aim.is_some() {
+            commands.remove_resource::<PendingAutoAimShotContext>();
+        }
+        return;
+    }
     cooldown.tick(time.delta());
     if !cooldown.is_finished() {
         if pending_auto_aim.is_some() {

@@ -4,6 +4,7 @@ mod auto_gen;
 mod capture;
 mod components;
 mod config;
+mod contest_rules;
 #[cfg(feature = "talos")]
 mod corner_labels;
 mod dataset;
@@ -47,13 +48,14 @@ use crate::capture::{
 };
 use crate::components::{CameraMode, FollowingType, ProjectileCooldown, SubscribeAutoAim};
 use crate::config::{ConfigPlugin, SimulationConfig};
+use crate::contest_rules::{ContestReferee, adjudicate_contest_round};
 use crate::dataset::prelude::DatasetPlugin;
 use crate::handler::{on_activate, on_hit};
 #[cfg(feature = "talos")]
 use crate::integrated_auto_aim::IntegratedAutoAimPlugin;
 use crate::integrated_auto_aim::configure_integrated_auto_aim_environment;
 use crate::network_bridge::NetworkBridgePlugin;
-use crate::robomaster::prelude::RoboMasterPlugins;
+use crate::robomaster::prelude::{PowerRuneSystems, RoboMasterPlugins};
 use crate::runtime_capabilities::RuntimeCapabilitiesPlugin;
 use crate::scene_control::{
     SceneControlPlugin, complete_scene_control_commands, receive_scene_control_commands,
@@ -517,6 +519,7 @@ fn main() {
         .init_resource::<CameraMode>()
         .init_resource::<ArmorHitLedger>()
         .init_resource::<ProjectileStatistics>()
+        .init_resource::<ContestReferee>()
         .init_resource::<ProjectileTelemetry>()
         .init_resource::<FrequencyMetrics>()
         .init_resource::<MainScheduleTiming>()
@@ -595,6 +598,9 @@ fn main() {
                     update_frequency_metrics,
                     apply_auto_aim_scene_mode_request,
                     complete_scene_control_commands.after(apply_auto_aim_scene_mode_request),
+                    adjudicate_contest_round
+                        .after(apply_auto_aim_scene_mode_request)
+                        .after(PowerRuneSystems::Lifecycle),
                     manage_shooting_range_debug_process
                         .run_if(|| !performance_ui_disabled() && !distribution::is_locked()),
                     change_appearance,
