@@ -301,3 +301,13 @@
     contextual region and frame-scoped primitive instance are distinct layers.
     Preserve official model geometry and publish its hash; do not invent semantic
     structures, wheel/suspension physics or unmeasured step/slope guarantees.
+
+## 1.5.0 navigation mechanical frames
+
+Navigation actual yaw is relative to the controlled BASE chassis; legacy profiles
+retain root-local yaw. Exposure history keeps the existing ABI and profile-specific
+semantics documented in navigation-kinematics.json. The offline chassis transform
+is BASE GlobalTransform, separate from the physics root. Use the explicit optical
+axis conversion: the historical fixed calibration numeric quaternion is renderer
+orientation despite its camera_optical label. Detached sampling has no mechanical
+chain. Consumers never need world pose to form chassis-from-optical.

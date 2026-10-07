@@ -9,10 +9,14 @@
   zero measured horizontal drift after command timeout; detached views at 2/8/16 m
   kept body position unchanged; SDK switched all three requested native maps.
   Evidence: `/home/potato/Projects/仿真/runtime/navigation-1.5-dev/smoke-b.json`.
-- Development Rust tests 217 passed before final alpha-mask/raster regression
-  additions; SDK CTest 8 passed. Ground/aerial RGB and label contours inspected.
-- Active: freeze implementation, test final revision, verify no-display and visible
-  modes, measure performance, package immutable 1.5.0 and rehash/runtime-smoke it.
+- Frozen implementation `518fc8f0`: Rust 218/218, SDK 8/8; clean-source headless
+  474.965/199.985/0 Hz main/capture/preview with DISPLAY and Wayland removed;
+  visible 380.640/199.811/59.943 Hz. Evidence in runtime/navigation-1.5-acceptance.
+- Source acceptance: actual drive 0.935917 m, TTL drift 0.0000275 m; 40 committed
+  pairs, 1 interrupted sample excluded; 1,585 SDK exposures and 16 exact offline
+  matches. Mechanical chain max matrix error 2.72e-7; real BASE chassis truth,
+  chassis-relative joint yaw and explicit optical calibration now public.
+- Active: package immutable 1.5.0, verify archive/file hashes and installed runtime.
 - Truth limits: mesh primitive instances are frame-scoped; contextual region masks
   do not prove traversability; opaque geometry labels ignore alpha surfaces.
   Step/slope capability and full official-drawing conformity remain uncertified.

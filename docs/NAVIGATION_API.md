@@ -188,7 +188,22 @@ geometry authority for this simulator version.
 
 ## Validation status
 
-Development RGB/mask pairs have been inspected from a ground camera and detached
-16 m aerial camera. Formal 1.5.0 package, exact-revision tests, drive/timeout,
-scene-switch and complete data validation are still in progress. No consumer
-click-to-goal success or trained-model accuracy is claimed by this interface.
+Frozen implementation `518fc8f04e760cd745cc0cee6e7eb3abe2cb12a0` passed 218 Rust
+unit tests and 8 SDK CTests on Linux x86_64 / RTX 4060 Laptop GPU. Clean-source
+20-second measurements: performance 474.965 Hz main update, 199.985 Hz capture
+submit, **0 Hz preview** with DISPLAY/WAYLAND_DISPLAY/WAYLAND_SOCKET removed;
+visible 380.640 / 199.811 / 59.943 Hz respectively. Capture-submit throughput is
+not a guarantee of client-delivered FPS or offline supervision throughput.
+
+SDK/runtime acceptance: 0.935917 m actual drive, 0.0000275 m horizontal drift
+after TTL braking, stationary body for 2/8/16 m sampling, all three native scene
+switches and invalid-command rejection. Camera-chain maximum matrix error was
+2.72e-7 across three gimbal poses at nonzero chassis heading. The SDK received
+1,585 exact-exposure online frames, including 16 pairs with identical offline
+joint angles; target/rune truth counts stayed zero. Forty complete RGB/mask pairs
+passed checks and ground/aerial contours were inspected; one interrupted
+uncommitted directory was reported and excluded as specified above.
+
+The package includes `docs/performance-release.json` and an immutable file hash
+manifest. No consumer click-to-goal success, maximum traversable step/slope or
+trained-model accuracy is claimed by this interface.
