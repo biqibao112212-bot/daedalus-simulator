@@ -39,7 +39,27 @@ for height in [2,8,16]:
     assert distance(pos(later),pos(frame))<.10
 command('set_chassis_velocity',{'right_mps':0,'forward_mps':1,'yaw_rate_rad_s':0,'ttl_ms':250},ok=False)
 command('leave_sampling_view')
+# Exercise independent chassis yaw and gimbal joints; score the full chain.
+command('initialize_navigation_episode',{'x_m':-4,'y_m':1,'z_m':-3.8,'yaw_rad':0.7})
+time.sleep(1)
+def multiply(a,b):return [[sum(a[i][k]*b[k][j] for k in range(4)) for j in range(4)] for i in range(4)]
+def rx(q):
+    c,s=math.cos(q),math.sin(q);return [[1,0,0,0],[0,c,-s,0],[0,s,c,0],[0,0,0,1]]
+def ry(q):
+    c,s=math.cos(q),math.sin(q);return [[c,0,s,0],[0,1,0,0],[-s,0,c,0],[0,0,0,1]]
+def matrix(col):return [[col[j*4+i] for j in range(4)] for i in range(4)]
+errors=[]
+for yaw,pitch in [(0,-math.radians(25)),(.4,-.2),(-.5,-.7)]:
+    command('set_navigation_gimbal',{'yaw_rad':yaw,'pitch_rad':pitch})
+    frame=frame_after(time.time_ns())
+    assert abs(frame['gimbal_chassis_yaw_rad']-yaw)<1e-5
+    assert abs(frame['gimbal_pitch_rad']-pitch)<1e-5
+    t=[[1,0,0,-.0018309999723],[0,1,0,.194811643337],[0,0,1,-.191965559403],[0,0,0,1]]
+    predicted=matrix(frame['world_from_chassis_column_major'])
+    for step in [ry(yaw),rx(pitch),t,rx(math.radians(25))]:predicted=multiply(predicted,step)
+    actual=matrix(frame['world_from_camera_column_major'])
+    error=max(abs(predicted[i][j]-actual[i][j]) for i in range(4) for j in range(4));errors.append(error);assert error<1e-4,error
 for scene in ['shooting_range','energy','armor']:command('set_scene',{'scene':scene})
-result={'schema':'daedalus.navigation-runtime-smoke/1','drive_displacement_m':displacement,'timeout_drift_m':drift,'initial_body':pos(before),'stopped_body':pos(stopped),'aerial_heights_m':[v['world_from_camera_column_major'][13] for v in views],'commands':commands,'pass':True}
+result={'schema':'daedalus.navigation-runtime-smoke/1','drive_displacement_m':displacement,'timeout_drift_m':drift,'initial_body':pos(before),'stopped_body':pos(stopped),'aerial_heights_m':[v['world_from_camera_column_major'][13] for v in views],'kinematic_matrix_max_abs_errors':errors,'commands':commands,'pass':True}
 with a.output.open('x') as f:json.dump(result,f,indent=2)
 print(json.dumps({k:v for k,v in result.items() if k!='commands'}))

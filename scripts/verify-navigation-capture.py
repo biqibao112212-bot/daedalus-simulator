@@ -16,6 +16,8 @@ for path in sorted(a.capture.glob('*/frame.json')):
     ids=[v[0] for v in struct.iter_unpack('<I',(path.parent/'instance.u32le').read_bytes())];valid={i['id'] for i in j['instances']}|{0};assert set(ids)<=valid
     assert all((x==0)==(i==0) for x,i in zip(sem,ids)), 'background/instance mismatch'
     assert len(j['world_from_camera_column_major'])==16 and len(j['world_from_body_column_major'])==16
+    assert len(j['world_from_chassis_column_major'])==16
+    assert all(__import__('math').isfinite(j[k]) for k in ('gimbal_chassis_yaw_rad','gimbal_pitch_rad'))
     poses.add(tuple(round(v,3) for v in j['world_from_camera_column_major']))
     if a.png:
         from PIL import Image

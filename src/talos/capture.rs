@@ -438,6 +438,7 @@ pub fn publish_talos_pose_system(
         (With<InfantryLaunchOffset>, With<Controlled>),
     >,
     chassis_obs: Res<ChassisObservationFrame>,
+    chassis: Query<&crate::components::InfantryChassis, With<Controlled>>,
     following: Res<SubscribeAutoAim>,
 ) {
     let Some(ctx) = context else {
@@ -474,7 +475,12 @@ pub fn publish_talos_pose_system(
             timestamp_ns: frame_stamp.timestamp_ns,
             following: u8::from(following.load(Ordering::Acquire)),
             _pad1: [0; 3],
-            gimbal_yaw_rad: gimbal_data.local_yaw,
+            gimbal_yaw_rad: gimbal_data.local_yaw
+                - if cfg!(feature = "navigation-release") {
+                    chassis.single().map_or(0.0, |c| c.yaw)
+                } else {
+                    0.0
+                },
             gimbal_pitch_rad: gimbal_data.pitch,
             frame_seq: frame_stamp.frame_seq,
             last_applied_command_id: crate::network_bridge::last_applied_network_command_id(),

@@ -12,7 +12,10 @@
     "world_from_camera_column_major",
     "world_from_body_column_major",
     "instances",
-    "complete"
+    "complete",
+    "world_from_chassis_column_major",
+    "gimbal_chassis_yaw_rad",
+    "gimbal_pitch_rad"
   ],
   "properties": {
     "schema": {
@@ -76,6 +79,20 @@
           }
         }
       }
+    },
+    "world_from_chassis_column_major": {
+      "type": "array",
+      "minItems": 16,
+      "maxItems": 16,
+      "items": {
+        "type": "number"
+      }
+    },
+    "gimbal_chassis_yaw_rad": {
+      "type": "number"
+    },
+    "gimbal_pitch_rad": {
+      "type": "number"
     }
   }
 }

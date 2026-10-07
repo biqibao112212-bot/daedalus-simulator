@@ -65,7 +65,8 @@
     "stop_chassis",
     "initialize_navigation_episode",
     "set_sampling_view",
-    "leave_sampling_view"
+    "leave_sampling_view",
+    "set_navigation_gimbal"
   ],
   "capabilities": [
     "image_identity",
@@ -107,5 +108,7 @@
     "collector_environment": "DAEDALUS_NAVIGATION_OUTPUT",
     "online_input": "TCP RGB and actual local gimbal only; consumers must not use world exposure metadata as localization input",
     "sampling_view_is_navigation": false
-  }
+  },
+  "navigation_kinematics_file": "navigation-kinematics.json",
+  "navigation_gimbal_state": "navigation profile: actual yaw relative to control chassis; pitch is raw Rx joint angle in radians; readExposureStateForFrame matches exact image"
 }

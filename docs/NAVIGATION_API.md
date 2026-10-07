@@ -42,6 +42,48 @@ The renderer camera looks down -Z with +X right, +Y up. OpenCV optical axes are
 obtained with `diag(1,-1,-1)`. Pixel samples are `(x+0.5,y+0.5)` and the pinhole
 principal point is `(width/2,height/2)`. The FOV is vertical radians. Truth body
 pose is the dynamic root; chassis yaw is a child rotation, not root yaw.
+`world_from_chassis_column_major` is the actual BASE global transform, whose
+right/forward axes are exactly those used by navigation control. Offline frames
+also include `gimbal_chassis_yaw_rad` and `gimbal_pitch_rad` from that exposure.
+
+### Mechanical calibration without world pose
+
+Use `navigation-kinematics.json` for navigation. In this distribution only,
+`RuntimeState.gimbal_yaw_rad` and the exposure-history `gimbal_yaw_rad` are the
+actual joint yaw **relative to the control chassis**, not root-local or world yaw.
+Pitch remains the actual raw Rx joint angle. Read
+`TalosMetadataReader::readExposureStateForFrame(image.header.source_sequence)`, require
+the returned `timestamp_ns` to equal the image.header.capture_timestamp_ns and the SHM header
+`created_ns` to equal its `producer_epoch`. Drop a frame if history has expired;
+do not substitute latest state. Only take the two joint angles into online
+localization; the other legacy exposure fields remain offline-only.
+
+For column vectors, metres and right-handed rotations:
+
+```
+T_chassis_from_optical(q) = Ry(q_yaw) Rx(q_pitch) Trans(t) Rx(25deg) D
+t = [-0.0018309999723, 0.194811643337, -0.191965559403] metres
+D = diag(1,-1,-1,1)
+```
+
+The zero-angle pivot is coincident with the chassis origin (identity fixed
+transform). Positive yaw rotates chassis -Z forward toward -X; pitch is not
+optical elevation. With yaw=0 and pitch=-25deg, optical forward is chassis -Z
+and optical down is chassis -Y. The fixed renderer-camera rotation quaternion
+is xyzw `[0.216439577144,0,0,0.976296005227]`; D converts OpenCV optical axes.
+The legacy `camera-calibration.json` numeric extrinsic rotation uses renderer
+axes despite its historical `camera_optical` label: do not apply it directly
+as an optical transform. Intrinsics remain unchanged.
+
+`set_navigation_gimbal {"yaw_rad":0,"pitch_rad":-0.436332313}` sets a desired
+chassis-relative yaw at application time and raw pitch (yaw within ±2π, pitch
+within ±π). The camera is mechanically independent of the turning chassis:
+without another gimbal command its root-relative orientation stays fixed, and
+the observed chassis-relative yaw changes as the chassis turns. Existing UDP
+commands retain their legacy root-local/degree conventions; prefer this new
+operation for navigation. Episode initialization points the camera along the
+specified chassis heading at the optical horizon. Detached sampling views have
+no mechanical camera-to-chassis chain and must not use this calibration.
 
 The label renderer projects actual exposure meshes with near clipping, material
 face culling and perspective-correct z-buffering. It uses one sample per pixel,

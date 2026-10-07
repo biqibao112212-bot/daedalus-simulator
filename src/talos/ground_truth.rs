@@ -196,6 +196,10 @@ pub fn publish_ground_truth_system(
     >,
     parent_query: Query<&ChildOf>,
     controlled_chassis_query: Query<&GlobalTransform, (With<Controlled>, With<Infantry>)>,
+    navigation_chassis: Query<
+        (&GlobalTransform, &crate::components::InfantryChassis),
+        With<Controlled>,
+    >,
     gimbal_query: Query<
         (&GlobalTransform, &InfantryGimbal),
         (With<Controlled>, With<InfantryGimbal>),
@@ -234,7 +238,12 @@ pub fn publish_ground_truth_system(
             *position = p.to_array();
             *quaternion = [q.w, q.x, q.y, q.z];
         };
-    if let Ok(chassis_tf) = controlled_chassis_query.single() {
+    let chassis_tf = if cfg!(feature = "navigation-release") {
+        navigation_chassis.single().map(|(t, _)| t)
+    } else {
+        controlled_chassis_query.single()
+    };
+    if let Ok(chassis_tf) = chassis_tf {
         set_world_pose(
             chassis_tf,
             &mut exposure_state.chassis_position_world,
@@ -258,7 +267,12 @@ pub fn publish_ground_truth_system(
         };
         exposure_state.gimbal_position_world = p.to_array();
         exposure_state.gimbal_quaternion_world_wxyz = [q.w, q.x, q.y, q.z];
-        exposure_state.gimbal_yaw_rad = gimbal_state.local_yaw;
+        exposure_state.gimbal_yaw_rad = gimbal_state.local_yaw
+            - if cfg!(feature = "navigation-release") {
+                navigation_chassis.single().map_or(0.0, |(_, c)| c.yaw)
+            } else {
+                0.0
+            };
         exposure_state.gimbal_pitch_rad = gimbal_state.pitch;
         exposure_state.state_flags |= EXPOSURE_STATE_HAS_GIMBAL_WORLD_POSE;
     }

@@ -110,6 +110,20 @@ impl NavigationApi<'_, '_> {
             return Err("controlled vehicle is not ready".into());
         }
         match op {
+            "set_navigation_gimbal" => {
+                let yaw = number(args, "yaw_rad")?;
+                let pitch = number(args, "pitch_rad")?;
+                if yaw.abs() > std::f32::consts::TAU || pitch.abs() > std::f32::consts::PI {
+                    return Err("gimbal angles outside finite calibration range".into());
+                }
+                let (_, chassis) = self.chassis.single().map_err(|e| e.to_string())?;
+                let root_yaw = yaw + chassis.yaw;
+                let (mut transform, mut gimbal) =
+                    self.gimbal.single_mut().map_err(|e| e.to_string())?;
+                gimbal.local_yaw = root_yaw;
+                gimbal.pitch = pitch;
+                transform.rotation = Quat::from_euler(EulerRot::YXZ, root_yaw, pitch, 0.0);
+            }
             "set_chassis_velocity" => {
                 if self.control.sampling_view.is_some() {
                     return Err("leave sampling view before driving".into());
@@ -183,8 +197,8 @@ impl NavigationApi<'_, '_> {
                 self.control.stop();
                 self.control.owned = true;
                 if let Ok((mut transform, mut g)) = self.gimbal.single_mut() {
-                    g.local_yaw = 0.0;
-                    g.pitch = std::f32::consts::FRAC_PI_2;
+                    g.local_yaw = yaw;
+                    g.pitch = -25.0_f32.to_radians();
                     transform.rotation = Quat::from_euler(EulerRot::YXZ, g.local_yaw, g.pitch, 0.0);
                 }
                 self.control.episode += 1;

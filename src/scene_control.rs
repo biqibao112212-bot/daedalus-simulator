@@ -304,6 +304,7 @@ pub fn receive_scene_control_commands(
         if matches!(
             request.op.as_str(),
             "get_vehicle_geometry"
+                | "set_navigation_gimbal"
                 | "set_chassis_velocity"
                 | "stop_chassis"
                 | "initialize_navigation_episode"

@@ -137,6 +137,7 @@ else
   cp -- "$ROOT/release/CONTEST_GUIDE_ZH.md" "$TARGET_DIR/README_ZH.md"
 fi
 if [[ "$VERSION" == "1.5.0" ]]; then
+  cp -- "$ROOT/release/navigation-kinematics.json" "$TARGET_DIR/"
   cp -- "$ROOT/docs/NAVIGATION_API.md" "$TARGET_DIR/README_ZH.md"
   cp -- "$ROOT/docs/NAVIGATION_API.md" "$TARGET_DIR/docs/"
   mkdir -p "$TARGET_DIR/maps" "$TARGET_DIR/tools"

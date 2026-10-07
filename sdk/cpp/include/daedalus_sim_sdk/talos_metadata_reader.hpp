@@ -30,7 +30,9 @@ struct GroundTruthExposureSnapshot {
   std::uint64_t publication = 0;
 };
 
-// Public command-space gimbal feedback. yaw_deg uses the same zero as
+// For navigation-release use the raw radians from readExposureStateForFrame;
+// yaw is relative to the control chassis (see navigation-kinematics.json).
+// Legacy profiles: public command-space gimbal feedback. yaw_deg uses the same zero as
 // UdpGimbalCommand::yaw_deg. pitch_deg is 90 degrees at level aim, matching
 // UdpGimbalCommand::pitch_deg.
 struct GimbalState {

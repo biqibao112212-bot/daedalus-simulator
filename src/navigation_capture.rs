@@ -48,6 +48,8 @@ pub struct Sample {
     contact_count: usize,
     sampling_view: bool,
     chassis_yaw: f32,
+    chassis: Mat4,
+    gimbal_angles: [f32; 2],
     scene_generation: u64,
 }
 struct Job {
@@ -170,7 +172,10 @@ fn extract(
     >,
     ancestors: Extract<Query<(Option<&Name>, Option<&ChildOf>, Option<&Infantry>)>>,
     nav: Extract<Res<crate::navigation::NavigationControl>>,
-    chassis: Extract<Query<&crate::components::InfantryChassis, With<Controlled>>>,
+    chassis: Extract<
+        Query<(&GlobalTransform, &crate::components::InfantryChassis), With<Controlled>>,
+    >,
+    gimbal: Extract<Query<&crate::components::InfantryGimbal, With<Controlled>>>,
     scene: Extract<Res<crate::setup::AutoAimSceneState>>,
 ) {
     out.0 = None;
@@ -276,7 +281,16 @@ fn extract(
         episode: nav.episode,
         contact_count: contacts.map_or(0, |c| c.len()),
         sampling_view: nav.sampling_view.is_some(),
-        chassis_yaw: chassis.single().map_or(0.0, |c| c.yaw),
+        chassis_yaw: chassis.single().map_or(0.0, |(_, c)| c.yaw),
+        chassis: chassis
+            .single()
+            .map_or(body.to_matrix(), |(t, _)| t.to_matrix()),
+        gimbal_angles: gimbal.single().map_or([0.0; 2], |g| {
+            [
+                g.local_yaw - chassis.single().map_or(0.0, |(_, c)| c.yaw),
+                g.pitch,
+            ]
+        }),
         scene_generation: scene.generation(),
     });
 }
@@ -319,6 +333,7 @@ fn write_sample(root: &std::path::Path, job: Job) -> std::io::Result<()> {
     let record = json!({"schema":"daedalus.navigation-frame/1","producer_epoch":s.epoch,"frame_seq":s.seq,"timestamp_ns":s.timestamp,
         "episode":s.episode,"scene":"armor","scene_generation":s.scene_generation,"map_id":"normal-map-1.5.0","body_contact_count_including_support":s.contact_count,"camera_mode":if s.sampling_view {"detached_sampling"}else{"vehicle_mounted"},"chassis_local_yaw_rad":s.chassis_yaw,"width":job.width,"height":job.height,"rgb_format":"rgba8","semantic_format":"u8","instance_format":"u32le",
         "world_from_camera_column_major":s.camera.to_cols_array(),"world_from_body_column_major":s.body.to_cols_array(),
+        "world_from_chassis_column_major":s.chassis.to_cols_array(),"gimbal_chassis_yaw_rad":s.gimbal_angles[0],"gimbal_pitch_rad":s.gimbal_angles[1],
         "camera_axes":"+X right,+Y up,-Z forward","fov_y_rad":s.fov,"instances":objects,"instance_scope":"per-frame mesh primitives; no temporal object tracking ID",
         "label_method":"opaque triangle centre-sample z-buffer; no MSAA; conservative ignore=255 over alpha-tested/translucent mesh projection",
         "supervision_only":true,"complete":true});
@@ -510,6 +525,8 @@ mod tests {
             contact_count: 0,
             sampling_view: false,
             chassis_yaw: 0.,
+            chassis: Mat4::IDENTITY,
+            gimbal_angles: [0.0; 2],
             scene_generation: 0,
         };
         let (labels, ids, _) = raster(&sample, 8, 8);
