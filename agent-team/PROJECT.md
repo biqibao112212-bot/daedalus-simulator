@@ -201,3 +201,12 @@ evidence only.
   its reproducible interpretation explicit: ten equal 15 mm radial bands,
   centre=10 and outer edge=1. This is implementation-defined mapping, not an
   assertion that the rule text specifies those exact boundaries.
+
+## Latest navigation release delivery
+
+1.5.0 Linux x86_64 is published at
+`/home/potato/Projects/仿真/releases/daedalus-simulator/1.5.0/linux-x86_64`.
+Package source is `f8ff2581914be1aa88796ab5078b88e70e36c421` (implementation
+`518fc8f0`). Default no-window launcher and explicit visible mode were independently
+measured. Public navigation API, frame/taxonomy schemas, map hashes and mechanical
+calibration ship with the SDK; no consumer repository has been modified.

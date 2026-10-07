@@ -16,7 +16,17 @@
   pairs, 1 interrupted sample excluded; 1,585 SDK exposures and 16 exact offline
   matches. Mechanical chain max matrix error 2.72e-7; real BASE chassis truth,
   chassis-relative joint yaw and explicit optical calibration now public.
-- Active: package immutable 1.5.0, verify archive/file hashes and installed runtime.
+- Completed: immutable 1.5.0/linux-x86_64 at formal release root; package source
+  `f8ff2581914be1aa88796ab5078b88e70e36c421`, binary SHA-256
+  `8b408da1f77b577ec123def0018042b4e10268d188b959ea3dc5ba76cae7ebd5`.
+  All 53 payload hashes and both archives verified. Default launcher (no mode
+  flag) passed without display environment: 0 Hz preview, 1,588 SDK exposures,
+  41 complete pairs/no incomplete samples, 16 exact joint-angle matches,
+  0.934097 m drive, zero measured timeout drift, max chain error 3.14e-7.
+  Evidence: runtime/navigation-1.5-acceptance/package-{integrity.json,runtime/}.
+- No consumers edited or version locks advanced. Old releases and all datasets
+  preserved. Clean frozen archives/indexes and verification binaries are current-
+  task reproducible temporaries; raw frames/masks and formal archives protected.
 - Truth limits: mesh primitive instances are frame-scoped; contextual region masks
   do not prove traversability; opaque geometry labels ignore alpha surfaces.
   Step/slope capability and full official-drawing conformity remain uncertified.
