@@ -183,6 +183,7 @@ pub struct SceneControlPlugin;
 impl Plugin for SceneControlPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<SceneControlRuntime>();
+        app.init_resource::<crate::navigation::NavigationControl>();
         match SceneControlTransport::start() {
             Ok(transport) => {
                 app.insert_resource(transport);
@@ -197,6 +198,7 @@ impl Plugin for SceneControlPlugin {
 pub fn receive_scene_control_commands(
     transport: Option<Res<SceneControlTransport>>,
     mut runtime: ResMut<SceneControlRuntime>,
+    mut navigation: crate::navigation::NavigationApi,
     mut scene_state: ResMut<AutoAimSceneState>,
     mut range_state: ResMut<ShootingRangeControlState>,
     mut rune_control: ResMut<ManualPowerRuneControlState>,
@@ -258,6 +260,7 @@ pub fn receive_scene_control_commands(
                     "session_id must not be empty",
                 );
             } else {
+                navigation.reset_session();
                 runtime.session_id = Some(request.session_id.clone());
                 runtime.pending_scene = None;
                 range_state.reset_target_geometry();
@@ -298,6 +301,50 @@ pub fn receive_scene_control_commands(
             Some(_) => {}
         }
 
+        if matches!(
+            request.op.as_str(),
+            "get_vehicle_geometry"
+                | "set_chassis_velocity"
+                | "stop_chassis"
+                | "initialize_navigation_episode"
+                | "set_sampling_view"
+                | "leave_sampling_view"
+        ) {
+            if runtime.pending_scene.is_some() {
+                send_status(
+                    &transport,
+                    datagram.peer,
+                    &request,
+                    ResponseStatus::NotReady,
+                    runtime.frame_seq,
+                    "scene change pending",
+                );
+                continue;
+            }
+            match navigation.request(
+                &request.op,
+                &Value::Object(request.args.clone()),
+                request.command_id,
+            ) {
+                Ok(data) => send_ok_data(
+                    &transport,
+                    datagram.peer,
+                    &request,
+                    runtime.frame_seq,
+                    "navigation command applied",
+                    data,
+                ),
+                Err(message) => send_status(
+                    &transport,
+                    datagram.peer,
+                    &request,
+                    ResponseStatus::InvalidRequest,
+                    runtime.frame_seq,
+                    message,
+                ),
+            }
+            continue;
+        }
         match request.op.as_str() {
             "status" => send_ok(
                 &transport,
@@ -392,6 +439,7 @@ pub fn receive_scene_control_commands(
                 } else {
                     let expected_generation = scene_state.generation().saturating_add(1);
                     range_state.reset_target_geometry();
+                    navigation.cancel_motion();
                     scene_state.request(mode);
                     runtime.pending_scene = Some(PendingSceneResponse {
                         peer: datagram.peer,
@@ -418,6 +466,7 @@ pub fn receive_scene_control_commands(
                 let expected_generation = scene_state.generation().saturating_add(1);
                 let expected_mode = scene_state.current;
                 range_state.reset_target_geometry();
+                navigation.cancel_motion();
                 scene_state.force_rebuild_current();
                 runtime.pending_scene = Some(PendingSceneResponse {
                     peer: datagram.peer,

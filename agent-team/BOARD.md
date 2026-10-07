@@ -1,5 +1,25 @@
 # Daedalus Simulator board
 
+## Active 1.5.0 navigation release
+
+- Branch `release/navigation-1.5.0` from `48240c3` (contains main); user approved
+  simulator changes and latest RM2026 rule references. Existing untracked TeX,
+  output and tmp remain untouched.
+- Development runtime passed actual controlled-body drive: 0.933 m displacement,
+  zero measured horizontal drift after command timeout; detached views at 2/8/16 m
+  kept body position unchanged; SDK switched all three requested native maps.
+  Evidence: `/home/potato/Projects/仿真/runtime/navigation-1.5-dev/smoke-b.json`.
+- Development Rust tests 217 passed before final alpha-mask/raster regression
+  additions; SDK CTest 8 passed. Ground/aerial RGB and label contours inspected.
+- Active: freeze implementation, test final revision, verify no-display and visible
+  modes, measure performance, package immutable 1.5.0 and rehash/runtime-smoke it.
+- Truth limits: mesh primitive instances are frame-scoped; contextual region masks
+  do not prove traversability; opaque geometry labels ignore alpha surfaces.
+  Step/slope capability and full official-drawing conformity remain uncertified.
+- Retention: paired development captures under runtime are protected; no cleanup
+  or edits to prior releases/models/consumers. Public docs/contracts are resources;
+  this context holds private decisions, not cross-repository delivery copies.
+
 ## Current status
 
 - `1.4.0-learning-r2` fixes the learning mode parser that treated an explicit

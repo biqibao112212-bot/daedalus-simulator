@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "daedalus.navigation-frame/1",
+  "type": "object",
+  "required": [
+    "schema",
+    "producer_epoch",
+    "frame_seq",
+    "timestamp_ns",
+    "width",
+    "height",
+    "world_from_camera_column_major",
+    "world_from_body_column_major",
+    "instances",
+    "complete"
+  ],
+  "properties": {
+    "schema": {
+      "const": "daedalus.navigation-frame/1"
+    },
+    "complete": {
+      "const": true
+    },
+    "producer_epoch": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "frame_seq": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "timestamp_ns": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "width": {
+      "type": "integer",
+      "const": 1440
+    },
+    "height": {
+      "type": "integer",
+      "const": 1080
+    },
+    "world_from_camera_column_major": {
+      "type": "array",
+      "minItems": 16,
+      "maxItems": 16,
+      "items": {
+        "type": "number"
+      }
+    },
+    "world_from_body_column_major": {
+      "type": "array",
+      "minItems": 16,
+      "maxItems": 16,
+      "items": {
+        "type": "number"
+      }
+    },
+    "instances": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "path",
+          "world_from_mesh_column_major"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "path": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

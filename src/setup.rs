@@ -1420,6 +1420,9 @@ pub fn setup_vehicle(
             AngularDamping(50.0),
             VehicleBodyCollider,
         ));
+        if is_local && cfg!(feature = "navigation-release") {
+            root_entity.insert(CollidingEntities::default());
+        }
         if is_local && scene_state.current == AutoAimSceneMode::Energy {
             // The participant vehicle is spawned beside the energy mechanism,
             // not as a physics obstacle. Lock root roll/pitch/yaw so a small

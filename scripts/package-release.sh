@@ -105,6 +105,7 @@ BINARY="$ROOT/target/$TARGET/release/daedalus"
 
 mkdir -p "$TARGET_DIR/bin" "$TARGET_DIR/docs" "$TARGET_DIR/schemas" "$TARGET_DIR/sdk"
 cp -- "$BINARY" "$TARGET_DIR/bin/daedalus"
+cp -- "$ROOT/sdk/schemas/"*.json "$TARGET_DIR/schemas/"
 cp -a -- "$ROOT/assets" "$TARGET_DIR/assets"
 cp -- "$ROOT/release/release.json" "$ROOT/release/platform-matrix.json" \
   "$ROOT/release/camera-calibration.json" "$TARGET_DIR/"
@@ -134,6 +135,13 @@ if [[ "$LEARNING_RELEASE" == 1 ]]; then
   cp -- "$ROOT/release/LEARNING_GUIDE_ZH.md" "$TARGET_DIR/README_ZH.md"
 else
   cp -- "$ROOT/release/CONTEST_GUIDE_ZH.md" "$TARGET_DIR/README_ZH.md"
+fi
+if [[ "$VERSION" == "1.5.0" ]]; then
+  cp -- "$ROOT/docs/NAVIGATION_API.md" "$TARGET_DIR/README_ZH.md"
+  cp -- "$ROOT/docs/NAVIGATION_API.md" "$TARGET_DIR/docs/"
+  mkdir -p "$TARGET_DIR/maps" "$TARGET_DIR/tools"
+  cp -- "$ROOT/sdk/maps/normal-map-v1.json" "$TARGET_DIR/maps/"
+  cp -- "$ROOT/scripts/verify-navigation-capture.py" "$TARGET_DIR/tools/"
 fi
 cp -- "$ROOT/release/install-linux.sh" "$TARGET_DIR/install-linux.sh"
 chmod +x "$TARGET_DIR/start-simulator.sh" "$TARGET_DIR/install-linux.sh"
@@ -206,6 +214,7 @@ executables = {
     pathlib.PurePosixPath("daedalus-contest.sh"),
     pathlib.PurePosixPath("daedalus-learning.sh"),
     pathlib.PurePosixPath("sdk/bin/daedalus_contest_client"),
+    pathlib.PurePosixPath("sdk/bin/daedalus_navigation"),
 }
 
 def normalized(member: tarfile.TarInfo) -> tarfile.TarInfo:

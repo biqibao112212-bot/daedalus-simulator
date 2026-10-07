@@ -288,3 +288,16 @@
     exit. Off-screen capture, SDK control and frame-matched learning truth
     remain enabled. r1 packages are immutable; r2 retains SDK 1.4.0-learning-r1
     and the existing transport ABI.
+
+50. Navigation 1.5.0 derives from learning r2's complete source lineage, with a
+    separate navigation-release feature. Online target/rune truth remains locked;
+    paired offline RGB/masks/camera-body scoring truth are explicit opt-in and
+    share a single GPU exposure identity. Preserve default true headless mode.
+51. Continuous motion acts on the camera-carrying dynamic body through a bounded
+    velocity servo. Episode resets and detached camera sampling are separately
+    named operations, never navigation path-following substitutes. TTL uses
+    monotonic time; old command IDs are rejected and scene/session changes brake.
+52. Terrain supervision derives from actual visible mesh geometry. Surface class,
+    contextual region and frame-scoped primitive instance are distinct layers.
+    Preserve official model geometry and publish its hash; do not invent semantic
+    structures, wheel/suspension physics or unmeasured step/slope guarantees.

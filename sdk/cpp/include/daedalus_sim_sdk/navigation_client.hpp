@@ -1,0 +1,24 @@
+#pragma once
+#include <daedalus_sim_sdk/scene_control_client.hpp>
+#include <sstream>
+#include <iomanip>
+namespace daedalus::sim::sdk::v1 {
+// All motion is local to the camera-carrying vehicle; never a range target.
+class NavigationClient {
+ public:
+  explicit NavigationClient(SceneControlOptions options) : scene_(std::move(options)) {}
+  ClientResult<SceneControlResponse> createSession() { return scene_.createSession(); }
+  ClientResult<SceneControlResponse> geometry() { return scene_.request("get_vehicle_geometry"); }
+  ClientResult<SceneControlResponse> drive(double right_mps, double forward_mps, double yaw_rad_s, unsigned ttl_ms=250) {
+    std::ostringstream s; s << std::setprecision(9) << "{\"right_mps\":" << right_mps << ",\"forward_mps\":" << forward_mps << ",\"yaw_rate_rad_s\":" << yaw_rad_s << ",\"ttl_ms\":" << ttl_ms << '}';
+    return scene_.request("set_chassis_velocity",s.str());
+  }
+  ClientResult<SceneControlResponse> stop() { return scene_.request("stop_chassis"); }
+  ClientResult<SceneControlResponse> initialize(double x,double y,double z,double yaw) {
+    std::ostringstream s; s << std::setprecision(9) << "{\"x_m\":" << x << ",\"y_m\":" << y << ",\"z_m\":" << z << ",\"yaw_rad\":" << yaw << '}';
+    return scene_.request("initialize_navigation_episode",s.str());
+  }
+  SceneControlClient& scene() { return scene_; }
+ private: SceneControlClient scene_;
+};
+}

@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(DaedalusSimSdk VERSION 1.3.1 LANGUAGES CXX)
+project(DaedalusSimSdk VERSION 1.5.0 LANGUAGES CXX)
 
 # MSVC emits one program database per target. /FS serializes access when
 # CMake builds multiple translation units in parallel.
@@ -153,3 +153,7 @@ install(FILES
   ${CMAKE_CURRENT_BINARY_DIR}/DaedalusSimSdkConfigVersion.cmake
   DESTINATION lib/cmake/DaedalusSimSdk
 )
+
+add_executable(daedalus_navigation tools/navigation_cli.cpp)
+target_link_libraries(daedalus_navigation PRIVATE DaedalusSimSdk::DaedalusSimSdk)
+install(TARGETS daedalus_navigation RUNTIME DESTINATION bin)

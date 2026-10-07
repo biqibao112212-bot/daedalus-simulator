@@ -2,11 +2,26 @@
 
 - Protocol: `agent-team-fixed/v2`
 - Repository: `/home/potato/Projects/仿真/repos/daedalus-simulator`
-- Active branch: `release/learning-linux-1.4.0`
+- Active branch: `release/navigation-1.5.0`
 - Frozen implementation baseline at task start: `48b9437c389c2911e0a135cf1d727e36a68317ab`
 - Frozen formal release: simulator `1.2.1`, SDK `1.2.0`, SHM v7 / ABI revision 2
 - Active Linux release target: simulator `1.4.0-learning-r2`, SDK
   `1.4.0-learning-r1`; repair headless mode without changing TCP v1 / SHM v7 / ABI r2
+
+## Navigation 1.5.0 (approved 2026-10-07)
+
+- Branched from `48240c3`; `main` is an ancestor. Preserves r2 headless fix.
+- User approved simulator/SDK/release changes for visual navigation. Owns only
+  this simulator repository; consumers are read-only public requirement sources.
+- Public integration guide: `docs/NAVIGATION_API.md`, taxonomy/frames in
+  `sdk/schemas`, immutable geometry references in `sdk/maps/normal-map-v1.json`.
+- New navigation distribution locks online target truth, adds acceleration-limited
+  controlled-body motion, fail-safe command TTL, episode initialization, detached
+  multi-height sampling, and separate exposure-matched offline supervision.
+- User specifically requires default/performance mode with no foreground window.
+  Only `--visible` may create one. Verify no-display runtime and SDK images.
+- Exact source archives under runtime are reproducible validation temporaries;
+  pre-existing TeX/output/tmp in canonical checkout remain untouched.
 
 ## Learning release target
 

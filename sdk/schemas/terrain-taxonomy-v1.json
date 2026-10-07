@@ -1,0 +1,33 @@
+{
+  "schema": "daedalus.terrain-taxonomy/1",
+  "semantic": {
+    "0": "background_no_mesh",
+    "1": "upward_near_horizontal_surface",
+    "2": "inclined_upward_surface",
+    "3": "near_vertical_surface",
+    "4": "downward_surface",
+    "5": "scene_fixture",
+    "6": "vehicle",
+    "255": "ignore"
+  },
+  "normal_thresholds": {
+    "horizontal_min_y": 0.985,
+    "inclined_min_y": 0.174,
+    "vertical_max_abs_y": 0.174
+  },
+  "normal_space": "world; normalized oriented triangle cross product",
+  "region": {
+    "0": "outside_annotated_region",
+    "1": "north_crossing_and_undulating_access",
+    "2": "south_crossing_and_undulating_access",
+    "3": "outer_raised_platform"
+  },
+  "region_method": "triangle centroid in versioned world-space contextual regions; not per-structure geometric boundaries",
+  "instances": "per-frame mesh primitive IDs; join frame.instances; not semantic physical-object IDs",
+  "limitations": [
+    "Surface inclination is independent of context. A tunnel roof and its road have different surface labels.",
+    "Crossing regions contain bridges, lower passages and ramps. They do not certify clearance or traversability.",
+    "No universal stair/step or building classifier is inferred from mesh names.",
+    "Translucency and alpha-cutout surfaces are not pixel-exact; mask these regions in consumers if present."
+  ]
+}

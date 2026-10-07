@@ -10,7 +10,7 @@ memmap2 = { version = "0" }
 
 [package]
 name = "daedalus"
-version = "1.4.0-learning-r2"
+version = "1.5.0"
 edition = "2024"
 default-run = "daedalus"
 
@@ -21,6 +21,7 @@ ffmpeg = ["dep:ffmpeg-next"]
 distribution-release = []
 contest-release = ["distribution-release"]
 learning-release = ["distribution-release"]
+navigation-release = ["distribution-release"]
 default = ["talos"]
 
 [dependencies]

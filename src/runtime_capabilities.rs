@@ -42,7 +42,9 @@ fn publish_runtime_capabilities(adapter: Res<RenderAdapterInfo>) {
         schema_version: 1,
         product_version: env!("CARGO_PKG_VERSION"),
         distribution_locked: crate::distribution::is_locked(),
-        distribution_profile: if crate::distribution::is_learning_release() {
+        distribution_profile: if cfg!(feature = "navigation-release") {
+            "navigation"
+        } else if crate::distribution::is_learning_release() {
             "learning"
         } else if crate::distribution::is_contest_release() {
             "contest"

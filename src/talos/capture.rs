@@ -197,6 +197,7 @@ struct TalosSnapshotSync {
     timestamp_ns: u64,
     sink: TalosImageSink,
     corner_labels: Option<CornerLabelFrame>,
+    navigation: Option<crate::navigation_capture::Sample>,
 }
 
 impl SnapshotSync for TalosSnapshotSync {
@@ -221,6 +222,7 @@ impl SnapshotSync for TalosSnapshotSync {
             frame_seq: self.frame_seq,
             timestamp_ns: self.timestamp_ns,
             corner_labels: self.corner_labels,
+            navigation: self.navigation,
         })
     }
 }
@@ -230,6 +232,7 @@ struct TalosSnapshot {
     frame_seq: u64,
     timestamp_ns: u64,
     corner_labels: Option<CornerLabelFrame>,
+    navigation: Option<crate::navigation_capture::Sample>,
 }
 
 enum TalosSnapshotSink {
@@ -265,6 +268,9 @@ impl SnapshotAsync for TalosSnapshot {
             return;
         }
 
+        if let Some(sample) = self.navigation.take() {
+            sample.submit(frame.width, frame.height, frame.data);
+        }
         match &self.sink {
             TalosSnapshotSink::File(ctx) => match ctx.try_lock() {
                 Ok(mut publisher) => {
@@ -317,6 +323,9 @@ impl SnapshotAsync for TalosSnapshot {
             return Err(data);
         }
 
+        if let Some(sample) = self.navigation.take() {
+            sample.submit(width, height, &data);
+        }
         match publisher.submit_rgba32_owned_with_corner_labels(
             width,
             height,
@@ -370,6 +379,11 @@ impl GpuCaptureHandler for TalosSnapshotCreator {
             frame_seq: extracted.frame_seq,
             timestamp_ns: extracted.timestamp_ns,
             sink: self.sink.clone(),
+            navigation: world
+                .get_resource::<crate::navigation_capture::ExtractedNavigationSample>()
+                .and_then(|s| s.0.as_ref())
+                .filter(|s| s.seq == extracted.frame_seq && s.timestamp == extracted.timestamp_ns)
+                .cloned(),
             corner_labels: world
                 .get_resource::<ExtractedCornerLabelData>()
                 .and_then(|labels| labels.frame.as_ref())
@@ -714,12 +728,14 @@ mod tests {
             timestamp_ns: 2,
             sink: TalosImageSink::Tcp(sender.publisher()),
             corner_labels: None,
+            navigation: None,
         };
         let file = TalosSnapshotSync {
             frame_seq: 1,
             timestamp_ns: 2,
             sink: TalosImageSink::File,
             corner_labels: None,
+            navigation: None,
         };
 
         assert!(tcp.accepts_owned_rgba());
@@ -749,6 +765,7 @@ mod tests {
             frame_seq: 42,
             timestamp_ns: 123_456_789,
             corner_labels: None,
+            navigation: None,
         };
         snapshot.captured(CapturedFrame {
             kind: CapturedFrameKind::Rgba8,
@@ -794,6 +811,7 @@ mod tests {
             frame_seq: 77,
             timestamp_ns: 987_654_321,
             corner_labels: None,
+            navigation: None,
         };
         assert!(snapshot.accepts_owned_rgba());
         snapshot
@@ -828,6 +846,7 @@ mod tests {
             frame_seq: 88,
             timestamp_ns: 123,
             corner_labels: None,
+            navigation: None,
         };
         let data = vec![1, 2, 3, 4];
         let pointer = data.as_ptr() as usize;

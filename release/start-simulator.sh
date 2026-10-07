@@ -6,10 +6,11 @@ VISIBLE=0
 RENDER_BACKEND=""
 IPC_DIR="${TALOS_IPC_DIR:-}"
 CORNER_LABELS_JSONL=""
+NAVIGATION_OUTPUT=""
 
 usage() {
   cat <<'EOF'
-Usage: ./start-simulator.sh [--performance|--visible] [--render-backend vulkan] [--ipc-dir PATH] [--corner-labels-jsonl ABSOLUTE_PATH]
+Usage: ./start-simulator.sh [--performance|--visible] [--render-backend vulkan] [--ipc-dir PATH] [--corner-labels-jsonl ABSOLUTE_PATH] [--navigation-output ABSOLUTE_NEW_DIRECTORY]
 
 Defaults to headless performance mode. Use --visible to open a preview window.
 EOF
@@ -25,6 +26,9 @@ while [[ $# -gt 0 ]]; do
     --ipc-dir)
       [[ $# -ge 2 ]] || { echo "--ipc-dir requires a value" >&2; exit 2; }
       IPC_DIR="$2"; shift 2 ;;
+    --navigation-output)
+      [[ $# -ge 2 ]] || { echo "--navigation-output requires a path" >&2; exit 2; }
+      NAVIGATION_OUTPUT="$2"; shift 2 ;;
     --corner-labels-jsonl)
       [[ $# -ge 2 ]] || { echo "--corner-labels-jsonl requires a value" >&2; exit 2; }
       CORNER_LABELS_JSONL="$2"; shift 2 ;;
@@ -57,6 +61,12 @@ if [[ -n "$CORNER_LABELS_JSONL" ]]; then
   export DAEDALUS_CORNER_LABELS_JSONL="$CORNER_LABELS_JSONL"
 else
   unset DAEDALUS_CORNER_LABELS_JSONL || true
+fi
+
+if [[ -n "$NAVIGATION_OUTPUT" ]]; then
+  [[ "$NAVIGATION_OUTPUT" == /* && ! -e "$NAVIGATION_OUTPUT" ]] || { echo "navigation output must be an absolute new directory" >&2; exit 2; }
+  case "$NAVIGATION_OUTPUT" in "$ROOT"/*) echo "navigation output must be outside Release" >&2; exit 2 ;; esac
+  export DAEDALUS_NAVIGATION_OUTPUT="$NAVIGATION_OUTPUT"
 fi
 
 echo "Daedalus launch mode=$MODE backend=$WGPU_BACKEND ipc=$TALOS_IPC_DIR"

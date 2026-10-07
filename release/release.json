@@ -1,7 +1,7 @@
 {
   "product": "daedalus-simulator",
-  "version": "1.4.0-learning-r2",
-  "sdk_version": "1.4.0-learning-r1",
+  "version": "1.5.0",
+  "sdk_version": "1.5.0",
   "presentation": {
     "default_mode": "performance",
     "performance_creates_window": false,
@@ -21,7 +21,11 @@
   "physics_hz": 250,
   "ballistics": {
     "projectile_speed_mps": 25.0,
-    "gravity_world_mps2": [0.0, -9.81, 0.0],
+    "gravity_world_mps2": [
+      0.0,
+      -9.81,
+      0.0
+    ],
     "aerodynamic_drag_enabled": false,
     "projectile_diameter_m": 0.017,
     "projectile_mass_kg": 0.0032,
@@ -41,30 +45,10 @@
   "udp_command_port": 5601,
   "scene_control_protocol": 2,
   "scene_control_port": 5603,
-  "distribution_profile": "learning",
+  "distribution_profile": "navigation",
   "distribution_locked": true,
   "competition_eligible": false,
   "future_truth_included": false,
-  "learning_profile": {
-    "linux_only": true,
-    "supported_scenes": ["shooting_range", "energy"],
-    "unsupported_scenes": ["armor", "outpost"],
-    "online_ground_truth": {
-      "enabled_by_default": true,
-      "disable_environment_variable": "DAEDALUS_LEARNING_TRUTH=0",
-      "sdk_method": "TalosMetadataReader::readGroundTruthForFrame",
-      "identity": "producer_epoch + frame_seq + timestamp_ns",
-      "history_slots": 16,
-      "future_truth_included": false,
-      "fields": ["target_pose", "target_velocity", "target_angular_velocity", "armor_slots", "armor_id", "visibility", "armor_geometry", "rune_state"]
-    },
-    "big_rune_score": {
-      "sdk_method": "ContestClient::getBigRuneScore",
-      "cli_command": "daedalus-learning score red|blue",
-      "effective_detection_diameter_mm": 300,
-      "rings": "1-10, centre to outer edge"
-    }
-  },
   "fixed_calibration": "camera-calibration.json",
   "fixed_calibration_revision": 2,
   "runtime_capabilities": "daedalus-runtime-capabilities-v1.json",
@@ -76,7 +60,7 @@
       "default_enabled": false,
       "requires_tcp_client": true,
       "commit_point": "after_complete_tcp_frame_write",
-      "online_target_truth_enabled": true,
+      "online_target_truth_enabled": false,
       "future_truth_included": false
     },
     "full_frame_capture": {
@@ -86,9 +70,30 @@
       "default_enabled": false,
       "requires_until_eof": true,
       "image_format": "rgba32-raw",
-      "online_target_truth_enabled": true,
+      "online_target_truth_enabled": false,
       "future_truth_included": false
     }
   },
-  "inference_payload_included": false
+  "inference_payload_included": false,
+  "online_ground_truth": {
+    "enabled_by_default": false,
+    "offline_navigation_supervision_only": true
+  },
+  "navigation": {
+    "schema": "daedalus.navigation/1",
+    "supported_scenes": [
+      "armor",
+      "shooting_range",
+      "energy",
+      "outpost"
+    ],
+    "default_scene": "armor",
+    "guide": "docs/NAVIGATION_API.md",
+    "vehicle_geometry_operation": "get_vehicle_geometry",
+    "map": "maps/normal-map-v1.json",
+    "taxonomy": "schemas/terrain-taxonomy-v1.json",
+    "collector_environment": "DAEDALUS_NAVIGATION_OUTPUT",
+    "online_input": "TCP RGB and actual local gimbal only; consumers must not use world exposure metadata as localization input",
+    "sampling_view_is_navigation": false
+  }
 }

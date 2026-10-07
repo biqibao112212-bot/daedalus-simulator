@@ -9,6 +9,9 @@ mod dataset;
 mod distribution;
 mod handler;
 mod integrated_auto_aim;
+mod navigation;
+#[cfg(feature = "talos")]
+mod navigation_capture;
 mod network_bridge;
 mod robomaster;
 mod runtime_capabilities;
@@ -577,6 +580,7 @@ fn main() {
                         .run_if(|| !distribution::is_locked()),
                     (
                         vehicle_controls
+                            .run_if(|nav: Res<navigation::NavigationControl>| !nav.owned)
                             .run_if(|mode: Res<CameraMode>| mode.0 != FollowingType::Free),
                         gimbal_controls,
                         mouse_gimbal_controls,
@@ -585,6 +589,7 @@ fn main() {
                     remote_vehicle_controls,
                     remote_gimbal_controls,
                     receive_scene_control_commands,
+                    navigation::drive.after(receive_scene_control_commands),
                 )
                     .in_set(GameplaySystems::Input),
                 // GameLogic phase
@@ -605,6 +610,7 @@ fn main() {
                     freecam_controls.run_if(|mode: Res<CameraMode>| {
                         !distribution::is_locked() && mode.0 == FollowingType::Free
                     }),
+                    navigation::sampling_camera.after(systems::update_camera_follow),
                     systems::update_camera_follow
                         .run_if(|mode: Res<CameraMode>| mode.0 != FollowingType::Free),
                 )

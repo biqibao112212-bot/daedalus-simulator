@@ -1,3 +1,9 @@
+#[cfg(all(
+    feature = "navigation-release",
+    any(feature = "learning-release", feature = "contest-release")
+))]
+compile_error!("navigation, learning and contest distribution profiles must be built separately");
+
 use std::ffi::OsString;
 use std::sync::OnceLock;
 
@@ -60,7 +66,10 @@ pub fn allows_online_ground_truth() -> bool {
 /// evaluation environment, so participants must be able to drive the local
 /// vehicle without first writing an SDK program.
 pub const fn allows_local_manual_controls() -> bool {
-    !is_locked() || is_contest_release() || is_learning_release()
+    !is_locked()
+        || is_contest_release()
+        || is_learning_release()
+        || cfg!(feature = "navigation-release")
 }
 
 /// Whether the distribution profile claims the controlled gimbal at startup.
@@ -69,7 +78,7 @@ pub const fn allows_local_manual_controls() -> bool {
 /// immediately useful. SDK commands can still be used through the existing
 /// command path.
 pub const fn auto_aim_enabled_on_start() -> bool {
-    !is_contest_release() && !is_learning_release()
+    !is_contest_release() && !is_learning_release() && !cfg!(feature = "navigation-release")
 }
 
 pub fn prepare_environment() {
@@ -85,6 +94,11 @@ pub fn prepare_environment() {
     // rows are committed only after the matching TCP image is fully sent; it
     // does not relax the online ground-truth lock.
     let corner_labels_path = std::env::var_os(CORNER_LABELS_ENV).filter(|value| !value.is_empty());
+    let navigation_output = cfg!(feature = "navigation-release")
+        .then(|| std::env::var_os("DAEDALUS_NAVIGATION_OUTPUT"))
+        .flatten();
+    let navigation_options = ["DAEDALUS_NAVIGATION_HZ", "DAEDALUS_NAVIGATION_MAX_FRAMES"]
+        .map(|key| (key, std::env::var_os(key)));
     let learning_truth = is_learning_release()
         && std::env::var("DAEDALUS_LEARNING_TRUTH")
             .map(|value| value != "0")
@@ -121,6 +135,14 @@ pub fn prepare_environment() {
             "DAEDALUS_LEARNING_TRUTH",
             if learning_truth { "1" } else { "0" },
         );
+    }
+    if let Some(path) = navigation_output {
+        set_env_os("DAEDALUS_NAVIGATION_OUTPUT", path);
+        for (key, value) in navigation_options {
+            if let Some(value) = value {
+                set_env_os(key, value);
+            }
+        }
     }
     set_env("WGPU_POWER_PREF", "high");
     // Distribution builds always let wgpu select the adapter. The launcher may
@@ -241,7 +263,8 @@ mod tests {
     #[cfg(all(
         feature = "distribution-release",
         not(feature = "contest-release"),
-        not(feature = "learning-release")
+        not(feature = "learning-release"),
+        not(feature = "navigation-release")
     ))]
     #[test]
     fn ordinary_distribution_build_remains_sdk_command_driven() {

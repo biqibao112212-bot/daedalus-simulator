@@ -1,5 +1,5 @@
 {
-  "sdk_version": "1.4.0-learning-r1",
+  "sdk_version": "1.5.0",
   "shm_magic": "0x54414C05",
   "shm_version": 7,
   "sdk_abi_revision": 2,
@@ -8,7 +8,10 @@
   "image_channels": 3,
   "shm_image_format": "rgb24",
   "tcp_image_default_format": "rgba32",
-  "tcp_image_supported_formats": ["rgb24", "rgba32"],
+  "tcp_image_supported_formats": [
+    "rgb24",
+    "rgba32"
+  ],
   "meta_size": 76992,
   "tcp_image_protocol": 1,
   "tcp_image_port": 5602,
@@ -16,17 +19,12 @@
   "scene_control_protocol": 2,
   "scene_control_port": 5603,
   "runtime_capabilities_file": "daedalus-runtime-capabilities-v1.json",
-  "distribution_profile": "learning",
+  "distribution_profile": "navigation",
   "competition_eligible": false,
   "future_truth_included": false,
   "online_ground_truth": {
-    "enabled_by_default": true,
-    "disable_environment_variable": "DAEDALUS_LEARNING_TRUTH=0",
-    "sdk_method": "TalosMetadataReader::readGroundTruthForFrame",
-    "identity": ["producer_epoch", "frame_seq", "timestamp_ns"],
-    "history_slots": 16,
-    "future_truth_included": false,
-    "available_fields": ["target_world_pose", "target_linear_velocity", "target_angular_velocity", "armor_slots", "armor_ids", "armor_visibility", "projected_armor_geometry", "rune_state"]
+    "enabled_by_default": false,
+    "offline_navigation_supervision_only": true
   },
   "fixed_calibration_file": "camera-calibration.json",
   "offline_exports": {
@@ -37,7 +35,7 @@
       "default_enabled": false,
       "requires_tcp_client": true,
       "commit_point": "after_complete_tcp_frame_write",
-      "online_target_truth_enabled": true,
+      "online_target_truth_enabled": false,
       "future_truth_included": false
     },
     "full_frame_capture": {
@@ -47,7 +45,7 @@
       "default_enabled": false,
       "requires_until_eof": true,
       "image_format": "rgba32-raw",
-      "online_target_truth_enabled": true,
+      "online_target_truth_enabled": false,
       "future_truth_included": false
     }
   },
@@ -61,28 +59,14 @@
     "set_range_target_geometry",
     "set_rune_state",
     "set_rune_scenario",
-    "get_big_rune_score"
+    "get_big_rune_score",
+    "get_vehicle_geometry",
+    "set_chassis_velocity",
+    "stop_chassis",
+    "initialize_navigation_episode",
+    "set_sampling_view",
+    "leave_sampling_view"
   ],
-  "learning_profile": {
-    "linux_only": true,
-    "supported_scenes": ["shooting_range", "energy"],
-    "unsupported_scenes": ["armor", "outpost"],
-    "rune_scenario": {
-      "modes": ["small", "large"],
-      "motion": ["rule", "static"],
-      "static_leaf_states": ["deactivated", "activating", "activated", "completed"],
-      "rule_driven_leaves": "simulator-owned",
-      "rotation_direction": "red face clockwise or counter_clockwise; blue face is opposite"
-    },
-    "big_rune_score": {
-      "teams": ["red", "blue"],
-      "applies_to": "valid hits on active large-rune leaves in rule-driven mode",
-      "effective_detection_diameter_mm": 300,
-      "rings": "1 through 10; 10 is centre and 1 is outermost",
-      "returned_fields": ["run_id", "run_active", "activated_arms", "average_ring", "last_ring", "last_radius_mm", "last_target"]
-    },
-    "preferred_cxx_facade": "ContestClient"
-  },
   "capabilities": [
     "image_identity",
     "fixed_calibration",
@@ -102,5 +86,26 @@
     "trajectory_prediction_result_upload",
     "inference_model_management"
   ],
-  "consumers": ["auto-aim", "energy-buff"]
+  "consumers": [
+    "auto-aim",
+    "energy-buff",
+    "visual-navigation"
+  ],
+  "navigation": {
+    "schema": "daedalus.navigation/1",
+    "supported_scenes": [
+      "armor",
+      "shooting_range",
+      "energy",
+      "outpost"
+    ],
+    "default_scene": "armor",
+    "guide": "docs/NAVIGATION_API.md",
+    "vehicle_geometry_operation": "get_vehicle_geometry",
+    "map": "maps/normal-map-v1.json",
+    "taxonomy": "schemas/terrain-taxonomy-v1.json",
+    "collector_environment": "DAEDALUS_NAVIGATION_OUTPUT",
+    "online_input": "TCP RGB and actual local gimbal only; consumers must not use world exposure metadata as localization input",
+    "sampling_view_is_navigation": false
+  }
 }

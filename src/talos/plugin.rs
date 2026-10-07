@@ -212,6 +212,7 @@ impl Plugin for TalosPlugin {
         };
 
         let producer_epoch = publisher.producer_epoch();
+        crate::navigation_capture::install(app, producer_epoch);
         let requested_corner_labels = match std::env::var(CORNER_LABELS_ENV) {
             Ok(path) => Some(path),
             Err(std::env::VarError::NotPresent) => None,
