@@ -175,6 +175,11 @@ background agreement and matrices. Its manifest computes SHA-256 per payload.
 Never mix train/test splits by adjacent image frame alone: split by position,
 viewpoint and episode to avoid near-duplicate leakage.
 
+Terrain geometry clarification (CPU audit, no package mutation): see
+[NORMAL_MAP_TERRAIN_AUDIT_ZH.md](NORMAL_MAP_TERRAIN_AUDIT_ZH.md) for exact
+GLB face selectors, four short low-beam openings, measured clearance,
+single-step edges and actual ramps. Region IDs are not structure-class labels.
+
 ## Geometry and rules
 
 `get_vehicle_geometry` publishes implementation dimensions, collision cylinder,

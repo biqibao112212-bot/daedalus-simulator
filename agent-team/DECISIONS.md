@@ -321,3 +321,15 @@ Verified immutable package at 16 exact exposures / 3 joint poses: position error
 <4.8e-9 m, rotation element error <9.5e-8; wrong world-only conversion error >1.4.
 No binary, SDK, package, model, label or consumer changes. Source winding normals
 are documented as distinct from visible-side/traversability labels.
+
+## Terrain structure labels require actual mesh subsets
+
+Region 1/2/3 and signed-normal surface classes cannot supervise staircase/tunnel
+classes directly. Published post-release CPU evidence pins original GLB node 9,
+mesh 7 and primitive/triangle IDs with hierarchy transforms. Overhead context
+is a free-volume attribute separate from nearest visible surface class; keep
+multiple vertical intersections and validate swept volume before traversability.
+The four demonstrated short openings are low beam structures, not long tunnels;
+platform step edges and individual ramps must not be promoted to multi-step
+staircases or periodic waves. Source winding, visible-side normal and structural
+class remain separate annotations. No local GPU work was authorized for this audit.

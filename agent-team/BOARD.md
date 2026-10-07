@@ -42,6 +42,22 @@
   under runtime/navigation-1.5-coordinate-check; protected captures retained.
 - No consumer edits or cross-thread messages; consumers can use public docs.
 
+## CPU-only terrain audit for Argus Vision
+
+- Constraint: no local GPU simulator runs; consumer empirical work is on AutoDL.
+- Added public NORMAL_MAP_TERRAIN_AUDIT_ZH.md, CPU NumPy audit utility and exact
+  GLB face-selector JSON. GROUND_DENSE: 22 primitives / 96,609 triangles; 26
+  conservative features. Four short overhead openings verified by point segments.
+  Outer internal clearance ~0.25 m (south boundary lip can reduce to 0.183 m);
+  inner slope-dependent clearance 0.258819–0.325806 m. Single-step risers are
+  0.20 m. No multi-step staircase or periodic undulating-road positives asserted.
+- Eight octagon crossing probes were blocked; this does not exclude all possible
+  routes. Keep those undersides unconfirmed as through-passages.
+- Independent trimesh CPU decoding agreed to 7.11e-15 m. No implementation,
+  package, old labels, consumers or models changed. Public docs/script/JSON are
+  retained resources; runtime/navigation-terrain-cpu-audit contains reproducible
+  current-task analysis. Formal packages and existing data remain protected.
+
 ## Current status
 
 - `1.4.0-learning-r2` fixes the learning mode parser that treated an explicit
