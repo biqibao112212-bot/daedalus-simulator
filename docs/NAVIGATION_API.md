@@ -6,6 +6,12 @@ presentation is headless; `--visible` opens the same offscreen RGB as a preview.
 Normal Map (`armor`), Shooting Range, Energy Mechanism and Outpost remain native
 scenes. Transport remains TCP v1 / SHM v7 / ABI r2 / Scene Control v2.
 
+Coordinate erratum (added after packaging, no Release mutation): see
+[NAVIGATION_COORDINATES.md](NAVIGATION_COORDINATES.md) for the legacy SDK
+`world_frame=1` FLU basis, quaternion conjugation and conversion to OpenCV.
+The +Y-up matrix conventions below describe the navigation exporter, not the
+legacy SDK `ExposureState.*_world` arrays.
+
 ## Input and supervision boundary
 
 An online visual-navigation consumer uses TCP RGB and actual local gimbal angles.

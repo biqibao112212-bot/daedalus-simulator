@@ -311,3 +311,13 @@ is BASE GlobalTransform, separate from the physics root. Use the explicit optica
 axis conversion: the historical fixed calibration numeric quaternion is renderer
 orientation despite its camera_optical label. Detached sampling has no mechanical
 chain. Consumers never need world pose to form chassis-from-optical.
+
+## 1.5.0 SDK coordinate documentation erratum
+
+Public NAVIGATION_COORDINATES.md and its evidence JSON clarify SDK world_frame=1
+FLU versus offline Bevy matrices. Rotation conversion must change both bases
+(A-transpose * R_SDK * A); optical requires postmultiplying diag(1,-1,-1).
+Verified immutable package at 16 exact exposures / 3 joint poses: position error
+<4.8e-9 m, rotation element error <9.5e-8; wrong world-only conversion error >1.4.
+No binary, SDK, package, model, label or consumer changes. Source winding normals
+are documented as distinct from visible-side/traversability labels.

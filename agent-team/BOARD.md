@@ -34,6 +34,14 @@
   or edits to prior releases/models/consumers. Public docs/contracts are resources;
   this context holds private decisions, not cross-repository delivery copies.
 
+## Coordinate clarification after 1.5.0 packaging
+
+- Public docs/evidence added without modifying the immutable package: 1,601
+  SDK frames, 16 exact offline matches verify world_frame=1, camera/chassis
+  two-sided basis conversion and camera optical conversion. Source/raw evidence
+  under runtime/navigation-1.5-coordinate-check; protected captures retained.
+- No consumer edits or cross-thread messages; consumers can use public docs.
+
 ## Current status
 
 - `1.4.0-learning-r2` fixes the learning mode parser that treated an explicit
