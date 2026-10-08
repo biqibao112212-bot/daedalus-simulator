@@ -1,5 +1,5 @@
 {
-  "sdk_version": "1.5.0",
+  "sdk_version": "1.6.0",
   "shm_magic": "0x54414C05",
   "shm_version": 7,
   "sdk_abi_revision": 2,
@@ -110,5 +110,19 @@
     "sampling_view_is_navigation": false
   },
   "navigation_kinematics_file": "navigation-kinematics.json",
-  "navigation_gimbal_state": "navigation profile: actual yaw relative to control chassis; pitch is raw Rx joint angle in radians; readExposureStateForFrame matches exact image"
+  "navigation_gimbal_state": "navigation profile: actual yaw relative to control chassis; pitch is raw Rx joint angle in radians; readExposureStateForFrame matches exact image",
+  "navigation_sensors": {
+    "schema": "daedalus.navigation-sensors/1",
+    "calibration": "daedalus.navigation-sensor-calibration/1",
+    "sdk_methods": [
+      "NavigationClient::configureSensors",
+      "NavigationClient::sensorCalibration",
+      "NavigationClient::sensors"
+    ],
+    "sdk_stream_tool": "daedalus_navigation_stream",
+    "information_boundary": "measurement-only; no world pose or velocity",
+    "profile": "low-clearance only",
+    "hardware_fidelity": "MID-360 FOV approximation, reduced point rate, no material optics",
+    "documentation": "docs/NAVIGATION_SENSORS.md"
+  }
 }

@@ -1,6 +1,18 @@
 # Daedalus Simulator board
 
-## Current low-clearance vehicle task (2026-10-08)
+## Current 1.6.0 fusion-sensor delivery (2026-10-08)
+
+- User approved prior sensor proposal and local GPU window 19:18–22:18 CST.
+- Added SDK LiDAR FOV approximation and IMU history. Runtime stationary/rotation/
+  stop checks passed, gyro at requested .4 rad/s measured .3993; gravity ~9.80,
+  no IMU ring gaps, reset epoch changed. Nominal 250Hz, observed 224–250Hz.
+- Rust 223/223 and SDK CTest 8/8 passed. Source runtime smoke is not package
+  acceptance; clean-source performance and immutable packaging remain next.
+- Low-clearance change committed as 768e291. Old 1.5.0 package is preserved.
+- Public sensor limitations: 5k emitted rays/s approximation, own proxy collider
+  excluded, no material optics, sample coalescing explicit. No online world pose.
+
+## Completed low-clearance development (2026-10-08)
 
 - Implemented a navigation-only closed collision envelope, lowered camera and
   explicit calibration v2. Stock GLB and formal 1.5.0 package remain immutable.

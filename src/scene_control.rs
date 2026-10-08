@@ -184,6 +184,7 @@ impl Plugin for SceneControlPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<SceneControlRuntime>();
         app.init_resource::<crate::navigation::NavigationControl>();
+        app.init_resource::<crate::navigation_sensors::NavigationSensors>();
         match SceneControlTransport::start() {
             Ok(transport) => {
                 app.insert_resource(transport);
@@ -199,6 +200,7 @@ pub fn receive_scene_control_commands(
     transport: Option<Res<SceneControlTransport>>,
     mut runtime: ResMut<SceneControlRuntime>,
     mut navigation: crate::navigation::NavigationApi,
+    mut sensors: ResMut<crate::navigation_sensors::NavigationSensors>,
     mut scene_state: ResMut<AutoAimSceneState>,
     mut range_state: ResMut<ShootingRangeControlState>,
     mut rune_control: ResMut<ManualPowerRuneControlState>,
@@ -299,6 +301,33 @@ pub fn receive_scene_control_commands(
                 continue;
             }
             Some(_) => {}
+        }
+
+        if matches!(
+            request.op.as_str(),
+            "configure_navigation_sensors"
+                | "get_navigation_sensors"
+                | "get_navigation_sensor_calibration"
+        ) {
+            match sensors.request(&request.op, &Value::Object(request.args.clone())) {
+                Ok(data) => send_ok_data(
+                    &transport,
+                    datagram.peer,
+                    &request,
+                    runtime.frame_seq,
+                    "navigation sensors",
+                    data,
+                ),
+                Err(message) => send_status(
+                    &transport,
+                    datagram.peer,
+                    &request,
+                    ResponseStatus::InvalidRequest,
+                    runtime.frame_seq,
+                    &message,
+                ),
+            }
+            continue;
         }
 
         if matches!(

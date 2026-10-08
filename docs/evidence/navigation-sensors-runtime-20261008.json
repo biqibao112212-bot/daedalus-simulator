@@ -1,0 +1,121 @@
+{
+  "passed": true,
+  "phases": {
+    "stationary": {
+      "imu_count": 557,
+      "scan_count": 22,
+      "imu_hz": 224.44737121304703,
+      "gyro_mean": [
+        0.0006263971845719522,
+        -0.0010509453285160043,
+        0.0006665276022852018
+      ],
+      "accel_mean": [
+        0.0171432950712031,
+        9.80045235285195,
+        0.015173026495313513
+      ],
+      "imu_gaps": 0,
+      "valid_points_median": 295.0
+    },
+    "yaw": {
+      "imu_count": 631,
+      "scan_count": 25,
+      "imu_hz": 249.79153033269617,
+      "gyro_mean": [
+        0.0007262732660560655,
+        0.399316772747776,
+        0.00045761256174013735
+      ],
+      "accel_mean": [
+        0.020916588391071102,
+        9.799654111159953,
+        0.012536313847937465
+      ],
+      "imu_gaps": 0,
+      "valid_points_median": 294
+    },
+    "stopped": {
+      "imu_count": 626,
+      "scan_count": 25,
+      "imu_hz": 248.80431473528617,
+      "gyro_mean": [
+        0.000683227496243385,
+        -0.0010909892662660037,
+        0.0005755414705863891
+      ],
+      "accel_mean": [
+        0.01755619878104972,
+        9.79965509296034,
+        0.012804561866004227
+      ],
+      "imu_gaps": 0,
+      "valid_points_median": 296
+    }
+  },
+  "reset_epoch_changed": true,
+  "calibration": {
+    "axes": "+X right,+Y up,-Z forward",
+    "imu": {
+      "accel_noise_std_m_s2": 0.04,
+      "bias_model": "fixed per-axis offset; no thermal or random-walk model",
+      "gravity_world_m_s2": [
+        0,
+        -9.81,
+        0
+      ],
+      "gyro_noise_std_rad_s": 0.002,
+      "measurement": "angular velocity and specific force R_inverse*(world_acceleration-gravity)",
+      "position_chassis_m": [
+        0,
+        0,
+        0
+      ]
+    },
+    "lidar": {
+      "drop_probability": 0.01,
+      "horizontal_fov_deg": 360,
+      "manufacturer_pattern": false,
+      "model": "MID-360-FOV low-discrepancy approximation",
+      "nominal_physics_hz": 250,
+      "nominal_rays_per_second": 5000,
+      "nominal_scan_hz": 10,
+      "point_columns": [
+        "x_m",
+        "y_m",
+        "z_m",
+        "offset_sim_seconds"
+      ],
+      "range_m": [
+        0.1,
+        40.0
+      ],
+      "range_noise_std_m": 0.01,
+      "rays_per_physics_sample": 20,
+      "samples_per_scan": 25,
+      "scope": "nearest physical collider; own proxy envelope excluded; no reflectivity/glass/multipath; ego pose interpolated within sample, other bodies at current physics pose",
+      "vertical_fov_deg": [
+        -7,
+        52
+      ]
+    },
+    "mount_note": "virtual low-clearance proxy, not physical MID-360 at 20cm",
+    "noise_enabled": true,
+    "online_truth_fields": false,
+    "real_robot_mount": false,
+    "sampling_note": "one observation per changed physics time; catch-up steps can be coalesced and dt_s records actual interval; not hardware-rate certified",
+    "schema": "daedalus.navigation-sensor-calibration/1",
+    "seed": 41,
+    "sensor_from_chassis_rotation_xyzw": [
+      0,
+      0,
+      0,
+      1
+    ],
+    "sensor_position_chassis_m": [
+      0,
+      -0.15129800140857697,
+      0
+    ]
+  }
+}

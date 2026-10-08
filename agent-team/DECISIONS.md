@@ -347,3 +347,13 @@ Camera placement changes require explicitly different mechanical calibration;
 legacy 1.5.0 calibration is invalid for the proxy. Preserve stock mode and immutable
 Releases, and require a new release/consumer pin before deployment claims. CPU
 terrain passage is narrower evidence than full-scene autonomous navigation.
+
+## Fusion sensor implementation window
+
+2026-10-08 19:18 user explicitly lifted the GPU ban and instructed execution of
+prior LiDAR/IMU proposal for three hours. Ship measurement-only sensor JSON through
+the owner SDK, leaving image TCP/SHM ABI unchanged. Approximate scanner fidelity
+and actual sample cadence must be explicit. Prototype mount follows the 10cm
+proxy and is not the real MID-360 20cm mounting. New release 1.6.0 must carry camera
+kinematics v2; preserve immutable 1.5.0. Formal acceptance uses a frozen tracked
+source snapshot because unrelated untracked TeX/output/tmp must remain untouched.

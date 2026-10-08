@@ -1,11 +1,11 @@
 {
-  "schema": "daedalus.navigation-kinematics/1",
-  "scope": "navigation-release vehicle_mounted only",
+  "schema": "daedalus.navigation-kinematics/2",
+  "scope": "navigation-release low-clearance only; stock profile uses legacy 1.5.0 chain",
   "units": "metres and radians",
   "chassis_axes": "+X right,+Y up,-Z forward",
   "optical_axes": "+X right,+Y down,+Z forward",
   "gimbal_joint_yaw": "positive right-handed about chassis +Y; actual root-local gimbal yaw minus chassis local yaw",
-  "gimbal_joint_pitch": "raw right-handed Rx after Ry; not optical elevation; zero optical horizon at pitch_rad=-0.4363323129985824",
+  "gimbal_joint_pitch": "right-handed Rx after Ry; pitch_rad=0 optical horizon",
   "chassis_from_zero_gimbal_column_major": [
     1,
     0,
@@ -20,20 +20,20 @@
     1,
     0,
     0,
-    0,
+    -0.151298,
     0,
     1
   ],
   "gimbal_from_renderer_camera_translation_m": [
-    -0.00183099997229874,
-    0.194811643336925,
-    -0.191965559402888
+    0,
+    0,
+    0
   ],
   "gimbal_from_renderer_camera_quaternion_xyzw": [
-    0.216439577143693,
     0,
     0,
-    0.976296005227323
+    0,
+    1
   ],
   "renderer_from_optical_rotation_row_major": [
     1,
@@ -46,8 +46,8 @@
     0,
     -1
   ],
-  "composition": "T_chassis_from_optical(q)=Ry(yaw_rad)*Rx(pitch_rad)*Trans(t)*Rx(25deg)*diag(1,-1,-1,1)",
+  "composition": "Trans(0,-0.151298,0)*Ry(yaw_rad)*Rx(pitch_rad)*diag(1,-1,-1,1)",
   "online_source": "TalosMetadataReader::readExposureStateForFrame(image.header.source_sequence); require exact returned timestamp_ns and metadata header created_ns == image producer_epoch; use gimbal_yaw_rad and gimbal_pitch_rad only",
-  "legacy_calibration_note": "camera-calibration.json extrinsics numeric rotation is renderer camera convention despite legacy camera_optical label; this navigation calibration explicitly adds renderer_from_optical",
+  "legacy_calibration_note": "1.5.0 chain is invalid for low-clearance proxy",
   "offline_chassis": "frame.json world_from_chassis_column_major is actual BASE GlobalTransform, same axes used by chassis velocity; world_from_body is separate physics root"
 }

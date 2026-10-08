@@ -225,3 +225,7 @@ uncommitted directory was reported and excluded as specified above.
 The package includes `docs/performance-release.json` and an immutable file hash
 manifest. No consumer click-to-goal success, maximum traversable step/slope or
 trained-model accuracy is claimed by this interface.
+
+## Navigation 1.6.0 sensor extension
+
+See [measurement contract](NAVIGATION_SENSORS.md) for LiDAR/IMU history, SDK stream access, reset semantics and approximation limits. Default navigation vehicle is the low-clearance proxy with calibration v2. Sensor streaming is opt-in and is not simulator pose telemetry.

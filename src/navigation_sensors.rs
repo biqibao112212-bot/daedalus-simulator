@@ -1,0 +1,307 @@
+//! Public measurement-only navigation sensors. Truth stays inside the producer.
+use crate::capture::ExposureWallTimestamp;
+use crate::components::{Controlled, Infantry, InfantryChassis};
+use crate::navigation::NavigationControl;
+use avian3d::prelude::*;
+use bevy::prelude::*;
+use rand::{Rng, SeedableRng, rngs::StdRng};
+use serde::Serialize;
+use serde_json::{Value, json};
+use std::collections::VecDeque;
+
+const RAYS_PER_TICK: usize = 20;
+const TICKS_PER_SCAN: usize = 25;
+const MAX_IMU: usize = 512;
+pub const SENSOR_Y: f32 = crate::navigation_vehicle::BOTTOM_Y + 0.08;
+
+#[derive(Clone, Serialize)]
+pub struct ImuSample {
+    seq: u64,
+    timestamp_ns: u64,
+    simulation_time_s: f64,
+    dt_s: f32,
+    gyro_rad_s: [f32; 3],
+    specific_force_m_s2: [f32; 3],
+}
+
+#[derive(Clone, Default, Serialize)]
+pub struct Scan {
+    seq: u64,
+    start_ns: u64,
+    end_ns: u64,
+    start_sim_s: f64,
+    end_sim_s: f64,
+    // x,y,z in instantaneous sensor frame, offset from start_sim_s in seconds.
+    points: Vec<[f32; 4]>,
+    emitted_rays: usize,
+}
+
+#[derive(Clone)]
+struct Previous {
+    p: Vec3,
+    q: Quat,
+    v: Vec3,
+    sim_s: f64,
+    wall_ns: u64,
+}
+
+#[derive(Resource)]
+pub struct NavigationSensors {
+    enabled: bool,
+    noise: bool,
+    seed: u64,
+    rng: StdRng,
+    epoch: u64,
+    episode: u64,
+    entity: Option<Entity>,
+    seq: u64,
+    ray_seq: u64,
+    tick: usize,
+    previous: Option<Previous>,
+    imu: VecDeque<ImuSample>,
+    current: Scan,
+    completed: Scan,
+}
+
+impl Default for NavigationSensors {
+    fn default() -> Self {
+        Self {
+            enabled: false,
+            noise: true,
+            seed: 41,
+            rng: StdRng::seed_from_u64(41),
+            epoch: 0,
+            episode: u64::MAX,
+            entity: None,
+            seq: 0,
+            ray_seq: 0,
+            tick: 0,
+            previous: None,
+            imu: VecDeque::new(),
+            current: Scan::default(),
+            completed: Scan::default(),
+        }
+    }
+}
+
+impl NavigationSensors {
+    fn clear(&mut self, epoch: u64, episode: u64, entity: Entity) {
+        self.epoch = epoch;
+        self.episode = episode;
+        self.entity = Some(entity);
+        self.seq = 0;
+        self.ray_seq = 0;
+        self.tick = 0;
+        self.previous = None;
+        self.imu.clear();
+        self.current = Scan::default();
+        self.completed = Scan::default();
+        self.rng = StdRng::seed_from_u64(self.seed);
+    }
+    pub fn request(&mut self, op: &str, args: &Value) -> Result<Value, String> {
+        if !cfg!(feature = "navigation-release") || !crate::navigation_vehicle::enabled() {
+            return Err("navigation sensors require low-clearance navigation profile".into());
+        }
+        match op {
+            "configure_navigation_sensors" => {
+                self.enabled = args["enabled"]
+                    .as_bool()
+                    .ok_or("enabled boolean required")?;
+                self.noise = args["noise"].as_bool().unwrap_or(true);
+                self.seed = args["seed"].as_u64().unwrap_or(41);
+                self.entity = None;
+                Ok(calibration(self.noise, self.seed))
+            }
+            "get_navigation_sensors" => {
+                if !self.enabled {
+                    return Err("configure sensors first".into());
+                }
+                let after = args["after_imu_seq"].as_u64().unwrap_or(0);
+                let epoch_matches = args["epoch"].as_u64() == Some(self.epoch);
+                let after = if epoch_matches { after } else { 0 };
+                let first = self.imu.front().map_or(0, |x| x.seq);
+                let imu: Vec<_> = self.imu.iter().filter(|x| x.seq > after).take(64).collect();
+                let has_scan = args["after_scan_seq"].as_u64().unwrap_or(0) != self.completed.seq
+                    || !epoch_matches;
+                Ok(
+                    json!({"schema":"daedalus.navigation-sensors/1", "epoch":self.epoch,
+                    "episode":self.episode, "clock":"UNIX ns shared with RGB exposure; simulation_time_s for integration",
+                    "imu_gap":epoch_matches && after > 0 && after + 1 < first,
+                    "imu":imu, "scan":if has_scan && self.completed.seq > 0 { Some(&self.completed) } else { None }}),
+                )
+            }
+            "get_navigation_sensor_calibration" => Ok(calibration(self.noise, self.seed)),
+            _ => Err("unknown sensor operation".into()),
+        }
+    }
+    fn normal(&mut self) -> f32 {
+        let u = self.rng.gen_range(1e-7_f32..1.0);
+        let v = self.rng.gen_range(0.0_f32..1.0);
+        (-2.0 * u.ln()).sqrt() * (std::f32::consts::TAU * v).cos()
+    }
+}
+
+pub fn calibration(noise: bool, seed: u64) -> Value {
+    json!({"schema":"daedalus.navigation-sensor-calibration/1", "axes":"+X right,+Y up,-Z forward",
+        "sensor_from_chassis_rotation_xyzw":[0,0,0,1], "sensor_position_chassis_m":[0,SENSOR_Y,0],
+        "lidar":{"model":"MID-360-FOV low-discrepancy approximation", "manufacturer_pattern":false,
+            "horizontal_fov_deg":360,"vertical_fov_deg":[-7,52],"range_m":[0.10,40.0],
+            "rays_per_physics_sample":RAYS_PER_TICK,"samples_per_scan":TICKS_PER_SCAN,
+            "nominal_physics_hz":250,"nominal_scan_hz":10,"nominal_rays_per_second":5000,
+            "point_columns":["x_m","y_m","z_m","offset_sim_seconds"],
+            "range_noise_std_m":if noise {0.01} else {0.0},"drop_probability":if noise {0.01} else {0.0},
+            "scope":"nearest physical collider; own proxy envelope excluded; no reflectivity/glass/multipath; ego pose interpolated within sample, other bodies at current physics pose"},
+        "imu":{"measurement":"angular velocity and specific force R_inverse*(world_acceleration-gravity)",
+            "position_chassis_m":[0,0,0],"gyro_noise_std_rad_s":if noise {0.002} else {0.0},
+            "accel_noise_std_m_s2":if noise {0.04} else {0.0},
+            "bias_model":"fixed per-axis offset; no thermal or random-walk model", "gravity_world_m_s2":[0,-9.81,0]},
+        "noise_enabled":noise,"seed":seed,"online_truth_fields":false,
+        "real_robot_mount":false,"mount_note":"virtual low-clearance proxy, not physical MID-360 at 20cm",
+        "sampling_note":"one observation per changed physics time; catch-up steps can be coalesced and dt_s records actual interval; not hardware-rate certified"})
+}
+
+fn direction(index: u64) -> Vec3 {
+    let az = ((index as f64 * 0.6180339887498949).fract() * std::f64::consts::TAU) as f32;
+    let el = (-7.0 + (index as f64 * 0.4142135623730951).fract() * 59.0).to_radians() as f32;
+    Vec3::new(el.cos() * az.sin(), el.sin(), -el.cos() * az.cos())
+}
+
+pub fn sample(
+    time: Res<Time<Physics>>,
+    stamp: Res<ExposureWallTimestamp>,
+    nav: Res<NavigationControl>,
+    mut sensors: ResMut<NavigationSensors>,
+    spatial: SpatialQuery,
+    bodies: Query<(Entity, &Transform, &LinearVelocity), (With<Infantry>, With<Controlled>)>,
+    bases: Query<&InfantryChassis, With<Controlled>>,
+) {
+    if !sensors.enabled {
+        return;
+    }
+    let (Ok((entity, body, velocity)), Ok(base)) = (bodies.single(), bases.single()) else {
+        return;
+    };
+    if sensors.entity != Some(entity) || sensors.episode != nav.episode {
+        sensors.clear(stamp.timestamp_ns, nav.episode, entity);
+    }
+    let q = body.rotation * Quat::from_rotation_y(base.yaw);
+    let sim_s = time.elapsed_secs_f64();
+    let now = Previous {
+        p: body.translation,
+        q,
+        v: velocity.0,
+        sim_s,
+        wall_ns: stamp.timestamp_ns,
+    };
+    let Some(prev) = sensors.previous.clone() else {
+        sensors.previous = Some(now);
+        return;
+    };
+    let dt = (sim_s - prev.sim_s) as f32;
+    if dt <= 0.0001 {
+        return;
+    }
+    if dt > 0.1 {
+        sensors.previous = Some(now);
+        sensors.current = Scan::default();
+        sensors.tick = 0;
+        return;
+    }
+    let mut gyro = (prev.q.inverse() * q).to_scaled_axis() / dt;
+    let mut accel = q.inverse() * ((velocity.0 - prev.v) / dt - Vec3::new(0.0, -9.81, 0.0));
+    if sensors.noise {
+        for i in 0..3 {
+            gyro[i] += sensors.normal() * 0.002 + [0.0007, -0.001, 0.0005][i];
+            accel[i] += sensors.normal() * 0.04 + [0.02, -0.01, 0.015][i];
+        }
+    }
+    sensors.seq += 1;
+    let seq = sensors.seq;
+    sensors.imu.push_back(ImuSample {
+        seq,
+        timestamp_ns: stamp.timestamp_ns,
+        simulation_time_s: sim_s,
+        dt_s: dt,
+        gyro_rad_s: gyro.to_array(),
+        specific_force_m_s2: accel.to_array(),
+    });
+    while sensors.imu.len() > MAX_IMU {
+        sensors.imu.pop_front();
+    }
+    if sensors.tick == 0 {
+        sensors.current = Scan {
+            seq: sensors.completed.seq + 1,
+            start_ns: prev.wall_ns,
+            start_sim_s: prev.sim_s,
+            ..default()
+        };
+    }
+    let filter = SpatialQueryFilter::from_excluded_entities([entity]);
+    for i in 0..RAYS_PER_TICK {
+        let alpha = (i as f32 + 1.0) / RAYS_PER_TICK as f32;
+        let r = prev.q.slerp(q, alpha);
+        let origin = prev.p.lerp(body.translation, alpha) + r * Vec3::new(0.0, SENSOR_Y, 0.0);
+        let d = direction(sensors.ray_seq);
+        sensors.ray_seq += 1;
+        sensors.current.emitted_rays += 1;
+        if sensors.noise && sensors.rng.gen_range(0.0_f32..1.0) < 0.01 {
+            continue;
+        }
+        if let Some(hit) = spatial.cast_ray(origin, Dir3::new_unchecked(r * d), 40.0, true, &filter)
+        {
+            if hit.distance < 0.10 {
+                continue;
+            }
+            let distance = hit.distance
+                + if sensors.noise {
+                    sensors.normal() * 0.01
+                } else {
+                    0.0
+                };
+            if !(0.10..=40.0).contains(&distance) {
+                continue;
+            }
+            let p = d * distance;
+            let offset =
+                (prev.sim_s + alpha as f64 * dt as f64 - sensors.current.start_sim_s) as f32;
+            sensors.current.points.push([p.x, p.y, p.z, offset]);
+        }
+    }
+    sensors.tick += 1;
+    if sensors.tick == TICKS_PER_SCAN {
+        sensors.current.end_ns = stamp.timestamp_ns;
+        sensors.current.end_sim_s = sim_s;
+        sensors.completed = sensors.current.clone();
+        sensors.tick = 0;
+    }
+    sensors.previous = Some(now);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn approximate_pattern_respects_fov_and_has_azimuth_coverage() {
+        let mut quadrants = [false; 4];
+        for i in 0..500 {
+            let d = direction(i);
+            assert!((d.length() - 1.0).abs() < 1e-5);
+            assert!((-7.001..=52.001).contains(&d.y.asin().to_degrees()));
+            quadrants[(d.x >= 0.0) as usize + 2 * (d.z >= 0.0) as usize] = true;
+        }
+        assert!(quadrants.into_iter().all(|x| x));
+    }
+    #[test]
+    fn stationary_specific_force_rotates_gravity_and_reset_erases_history() {
+        let q = Quat::from_rotation_z(0.3);
+        let f = q.inverse() * Vec3::new(0.0, 9.81, 0.0);
+        assert!((q * f - Vec3::new(0.0, 9.81, 0.0)).length() < 1e-5);
+        let mut s = NavigationSensors::default();
+        s.seq = 20;
+        s.completed.seq = 3;
+        s.clear(17, 4, Entity::PLACEHOLDER);
+        assert_eq!(s.seq, 0);
+        assert_eq!(s.completed.seq, 0);
+        assert!(s.imu.is_empty());
+    }
+}

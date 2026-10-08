@@ -12,6 +12,7 @@ mod integrated_auto_aim;
 mod navigation;
 #[cfg(feature = "talos")]
 mod navigation_capture;
+mod navigation_sensors;
 mod navigation_vehicle;
 mod network_bridge;
 mod robomaster;
@@ -651,6 +652,12 @@ fn main() {
         .add_systems(
             PostUpdate,
             update_chassis_observation.after(TransformSystems::Propagate),
+        )
+        .add_systems(
+            PostUpdate,
+            navigation_sensors::sample
+                .after(TransformSystems::Propagate)
+                .after(advance_exposure_wall_timestamp),
         )
         .add_systems(
             PostUpdate,
