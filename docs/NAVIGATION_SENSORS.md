@@ -1,4 +1,4 @@
-# Navigation 1.6.1 sensor measurements
+# Navigation 1.6.2 sensor measurements
 
 Development contract, 2026-10-08. User approved the previously proposed sensor extension and a three-hour local GPU development window. This version uses the low-clearance vehicle and navigation mechanical calibration v2; it is not real MID-360 mounting geometry.
 
@@ -29,3 +29,7 @@ Sensor sampling is explicitly enabled, off by default. Baseline simulator perfor
 ## 1.6.1 sensor fidelity correction
 
 Invisible `ArenaBoundary` containment walls have no RGB surface and now produce no LiDAR return. They still constrain physics; rendered scene geometry remains ray-testable. 1.6.0 included those invisible colliders, so cross-modal experiments from that version are not directly comparable. Online packets still contain no object IDs or world pose, and schema / wire ABI are unchanged. Consumer nominal geometry should not synthesize the invisible arena planes. This is a collision-geometry ray model, not a material-faithful optical simulation.
+
+## 1.6.2 configurable measurement density
+
+`configure_navigation_sensors` additionally accepts integer `rays_per_physics_sample` from 20 through 400. Omission keeps the previous 20-ray / nominal 5k-ray/s default. For example, 200 requests nominal 50k rays/s and 5k emitted rays per 25-sample scan. Calibration reports the selected count and nominal rate; actual measurement rate must be measured, since physics catch-up steps can coalesce. Range, FOV, timestamps, distortion, noise and occlusion rules are unchanged. Invalid density fails before changing configuration. This does not claim manufacturer-pattern fidelity or 200k points/s hardware equivalence.

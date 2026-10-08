@@ -10,7 +10,8 @@ use serde::Serialize;
 use serde_json::{Value, json};
 use std::collections::VecDeque;
 
-const RAYS_PER_TICK: usize = 20;
+const DEFAULT_RAYS_PER_TICK: usize = 20;
+const MAX_RAYS_PER_TICK: usize = 400;
 const TICKS_PER_SCAN: usize = 25;
 const MAX_IMU: usize = 512;
 pub const SENSOR_Y: f32 = crate::navigation_vehicle::BOTTOM_Y + 0.08;
@@ -50,6 +51,7 @@ struct Previous {
 pub struct NavigationSensors {
     enabled: bool,
     noise: bool,
+    rays_per_tick: usize,
     seed: u64,
     rng: StdRng,
     epoch: u64,
@@ -69,6 +71,7 @@ impl Default for NavigationSensors {
         Self {
             enabled: false,
             noise: true,
+            rays_per_tick: DEFAULT_RAYS_PER_TICK,
             seed: 41,
             rng: StdRng::seed_from_u64(41),
             epoch: 0,
@@ -105,13 +108,15 @@ impl NavigationSensors {
         }
         match op {
             "configure_navigation_sensors" => {
+                let rays = configured_rays(args)?;
                 self.enabled = args["enabled"]
                     .as_bool()
                     .ok_or("enabled boolean required")?;
+                self.rays_per_tick = rays;
                 self.noise = args["noise"].as_bool().unwrap_or(true);
                 self.seed = args["seed"].as_u64().unwrap_or(41);
                 self.entity = None;
-                Ok(calibration(self.noise, self.seed))
+                Ok(calibration(self.noise, self.seed, self.rays_per_tick))
             }
             "get_navigation_sensors" => {
                 if !self.enabled {
@@ -131,7 +136,9 @@ impl NavigationSensors {
                     "imu":imu, "scan":if has_scan && self.completed.seq > 0 { Some(&self.completed) } else { None }}),
                 )
             }
-            "get_navigation_sensor_calibration" => Ok(calibration(self.noise, self.seed)),
+            "get_navigation_sensor_calibration" => {
+                Ok(calibration(self.noise, self.seed, self.rays_per_tick))
+            }
             _ => Err("unknown sensor operation".into()),
         }
     }
@@ -142,13 +149,30 @@ impl NavigationSensors {
     }
 }
 
-pub fn calibration(noise: bool, seed: u64) -> Value {
+fn configured_rays(args: &Value) -> Result<usize, String> {
+    let rays = if let Some(value) = args.get("rays_per_physics_sample") {
+        value
+            .as_u64()
+            .ok_or("rays_per_physics_sample must be an integer")? as usize
+    } else {
+        DEFAULT_RAYS_PER_TICK
+    };
+    if !(DEFAULT_RAYS_PER_TICK..=MAX_RAYS_PER_TICK).contains(&rays) {
+        return Err(format!(
+            "rays_per_physics_sample must be {}..={}",
+            DEFAULT_RAYS_PER_TICK, MAX_RAYS_PER_TICK
+        ));
+    }
+    Ok(rays)
+}
+
+pub fn calibration(noise: bool, seed: u64, rays_per_tick: usize) -> Value {
     json!({"schema":"daedalus.navigation-sensor-calibration/1", "axes":"+X right,+Y up,-Z forward",
         "sensor_from_chassis_rotation_xyzw":[0,0,0,1], "sensor_position_chassis_m":[0,SENSOR_Y,0],
         "lidar":{"model":"MID-360-FOV low-discrepancy approximation", "manufacturer_pattern":false,
             "horizontal_fov_deg":360,"vertical_fov_deg":[-7,52],"range_m":[0.10,40.0],
-            "rays_per_physics_sample":RAYS_PER_TICK,"samples_per_scan":TICKS_PER_SCAN,
-            "nominal_physics_hz":250,"nominal_scan_hz":10,"nominal_rays_per_second":5000,
+            "rays_per_physics_sample":rays_per_tick,"rays_per_physics_sample_range":[DEFAULT_RAYS_PER_TICK,MAX_RAYS_PER_TICK],"samples_per_scan":TICKS_PER_SCAN,
+            "nominal_physics_hz":250,"nominal_scan_hz":10,"nominal_rays_per_second":rays_per_tick*250,
             "point_columns":["x_m","y_m","z_m","offset_sim_seconds"],
             "range_noise_std_m":if noise {0.01} else {0.0},"drop_probability":if noise {0.01} else {0.0},
             "scope":"nearest physical collider; own proxy and invisible arena containment colliders excluded; no reflectivity/glass/multipath; ego pose interpolated within sample, other bodies at current physics pose"},
@@ -241,8 +265,9 @@ pub fn sample(
     let filter = SpatialQueryFilter::from_excluded_entities(
         std::iter::once(entity).chain(boundaries.iter()),
     );
-    for i in 0..RAYS_PER_TICK {
-        let alpha = (i as f32 + 1.0) / RAYS_PER_TICK as f32;
+    let rays_per_tick = sensors.rays_per_tick;
+    for i in 0..rays_per_tick {
+        let alpha = (i as f32 + 1.0) / rays_per_tick as f32;
         let r = prev.q.slerp(q, alpha);
         let origin = prev.p.lerp(body.translation, alpha) + r * Vec3::new(0.0, SENSOR_Y, 0.0);
         let d = direction(sensors.ray_seq);
@@ -349,6 +374,21 @@ mod tests {
             .unwrap();
         assert_eq!(hit.entity, scene);
         assert!((hit.distance - 3.9).abs() < 1e-4);
+    }
+    #[test]
+    fn ray_density_is_bounded_and_described_by_calibration() {
+        assert_eq!(configured_rays(&json!({})).unwrap(), 20);
+        assert_eq!(
+            configured_rays(&json!({"rays_per_physics_sample":200})).unwrap(),
+            200
+        );
+        for value in [json!(0), json!(401), json!(-1), json!(2.5), json!("200")] {
+            assert!(configured_rays(&json!({"rays_per_physics_sample":value})).is_err());
+        }
+        assert_eq!(
+            calibration(true, 41, 200)["lidar"]["nominal_rays_per_second"],
+            50000
+        );
     }
     #[test]
     fn approximate_pattern_respects_fov_and_has_azimuth_coverage() {
