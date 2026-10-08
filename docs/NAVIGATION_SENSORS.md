@@ -1,4 +1,4 @@
-# Navigation 1.6 sensor measurements
+# Navigation 1.6.1 sensor measurements
 
 Development contract, 2026-10-08. User approved the previously proposed sensor extension and a three-hour local GPU development window. This version uses the low-clearance vehicle and navigation mechanical calibration v2; it is not real MID-360 mounting geometry.
 
@@ -25,3 +25,7 @@ Each scan has start/end wall and simulation times; points are [x,y,z,offset_sim_
 360° horizontal, -7°..52° vertical; 0.10..40m range. Low-discrepancy angular sampling is not the manufacturer's non-repeating pattern. 20 rays per observed physics step, 25 steps/scan: nominal 5,000 rays/s and 10Hz at 250Hz; actual rate is measured and may be lower under load. This is deliberately lower than hardware point rate. Nearest collider return, no fabricated intensity. Optional range sigma .01m and 1% dropout. Own proxy envelope excluded; full physical sensor casing/self-occlusion, reflectivity, glass and multipath are not modeled. Missing ray is no return, not free-space truth.
 
 Sensor sampling is explicitly enabled, off by default. Baseline simulator performance with sensors disabled does not certify throughput with sensors enabled. Runtime evidence must report enabled sensors and measured sample/scan rates separately.
+
+## 1.6.1 sensor fidelity correction
+
+Invisible `ArenaBoundary` containment walls have no RGB surface and now produce no LiDAR return. They still constrain physics; rendered scene geometry remains ray-testable. 1.6.0 included those invisible colliders, so cross-modal experiments from that version are not directly comparable. Online packets still contain no object IDs or world pose, and schema / wire ABI are unchanged. Consumer nominal geometry should not synthesize the invisible arena planes. This is a collision-geometry ray model, not a material-faithful optical simulation.

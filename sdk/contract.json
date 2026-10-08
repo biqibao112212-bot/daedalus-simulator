@@ -1,5 +1,5 @@
 {
-  "sdk_version": "1.6.0",
+  "sdk_version": "1.6.1",
   "shm_magic": "0x54414C05",
   "shm_version": 7,
   "sdk_abi_revision": 2,
@@ -66,7 +66,10 @@
     "initialize_navigation_episode",
     "set_sampling_view",
     "leave_sampling_view",
-    "set_navigation_gimbal"
+    "set_navigation_gimbal",
+    "configure_navigation_sensors",
+    "get_navigation_sensor_calibration",
+    "get_navigation_sensors"
   ],
   "capabilities": [
     "image_identity",
@@ -123,6 +126,7 @@
     "information_boundary": "measurement-only; no world pose or velocity",
     "profile": "low-clearance only",
     "hardware_fidelity": "MID-360 FOV approximation, reduced point rate, no material optics",
-    "documentation": "docs/NAVIGATION_SENSORS.md"
+    "documentation": "docs/NAVIGATION_SENSORS.md",
+    "lidar_surface_scope": "physical scene geometry excluding own proxy and invisible arena containment colliders"
   }
 }

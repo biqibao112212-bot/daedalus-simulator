@@ -1,7 +1,7 @@
 {
   "product": "daedalus-simulator",
-  "version": "1.6.0",
-  "sdk_version": "1.6.0",
+  "version": "1.6.1",
+  "sdk_version": "1.6.1",
   "presentation": {
     "default_mode": "performance",
     "performance_creates_window": false,

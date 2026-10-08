@@ -2,6 +2,7 @@
 use crate::capture::ExposureWallTimestamp;
 use crate::components::{Controlled, Infantry, InfantryChassis};
 use crate::navigation::NavigationControl;
+use crate::setup::ArenaBoundary;
 use avian3d::prelude::*;
 use bevy::prelude::*;
 use rand::{Rng, SeedableRng, rngs::StdRng};
@@ -150,7 +151,7 @@ pub fn calibration(noise: bool, seed: u64) -> Value {
             "nominal_physics_hz":250,"nominal_scan_hz":10,"nominal_rays_per_second":5000,
             "point_columns":["x_m","y_m","z_m","offset_sim_seconds"],
             "range_noise_std_m":if noise {0.01} else {0.0},"drop_probability":if noise {0.01} else {0.0},
-            "scope":"nearest physical collider; own proxy envelope excluded; no reflectivity/glass/multipath; ego pose interpolated within sample, other bodies at current physics pose"},
+            "scope":"nearest physical collider; own proxy and invisible arena containment colliders excluded; no reflectivity/glass/multipath; ego pose interpolated within sample, other bodies at current physics pose"},
         "imu":{"measurement":"angular velocity and specific force R_inverse*(world_acceleration-gravity)",
             "position_chassis_m":[0,0,0],"gyro_noise_std_rad_s":if noise {0.002} else {0.0},
             "accel_noise_std_m_s2":if noise {0.04} else {0.0},
@@ -174,6 +175,7 @@ pub fn sample(
     spatial: SpatialQuery,
     bodies: Query<(Entity, &Transform, &LinearVelocity), (With<Infantry>, With<Controlled>)>,
     bases: Query<&InfantryChassis, With<Controlled>>,
+    boundaries: Query<Entity, With<ArenaBoundary>>,
 ) {
     if !sensors.enabled {
         return;
@@ -236,7 +238,9 @@ pub fn sample(
             ..default()
         };
     }
-    let filter = SpatialQueryFilter::from_excluded_entities([entity]);
+    let filter = SpatialQueryFilter::from_excluded_entities(
+        std::iter::once(entity).chain(boundaries.iter()),
+    );
     for i in 0..RAYS_PER_TICK {
         let alpha = (i as f32 + 1.0) / RAYS_PER_TICK as f32;
         let r = prev.q.slerp(q, alpha);
@@ -280,6 +284,72 @@ pub fn sample(
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn invisible_containment_is_skipped_but_scene_collider_is_hit() {
+        use bevy::ecs::system::SystemState;
+        use bevy::time::TimeUpdateStrategy;
+        let mut app = App::new();
+        app.add_plugins((
+            MinimalPlugins,
+            TransformPlugin,
+            AssetPlugin::default(),
+            bevy::mesh::MeshPlugin,
+            bevy::scene::ScenePlugin,
+            PhysicsPlugins::default(),
+        ));
+        app.insert_resource(TimeUpdateStrategy::ManualDuration(
+            std::time::Duration::from_secs_f64(0.02),
+        ));
+        let own = app
+            .world_mut()
+            .spawn((
+                RigidBody::Static,
+                Collider::cuboid(0.2, 0.2, 0.2),
+                Transform::IDENTITY,
+            ))
+            .id();
+        let boundary = app
+            .world_mut()
+            .spawn((
+                ArenaBoundary,
+                RigidBody::Static,
+                Collider::cuboid(2.0, 2.0, 0.2),
+                Transform::from_xyz(0.0, 0.0, -2.0),
+            ))
+            .id();
+        let scene = app
+            .world_mut()
+            .spawn((
+                RigidBody::Static,
+                Collider::cuboid(2.0, 2.0, 0.2),
+                Transform::from_xyz(0.0, 0.0, -4.0),
+            ))
+            .id();
+        app.finish();
+        app.cleanup();
+        for _ in 0..5 {
+            app.update();
+        }
+        let mut state =
+            SystemState::<(SpatialQuery, Query<Entity, With<ArenaBoundary>>)>::new(app.world_mut());
+        let (spatial, boundaries) = state.get(app.world()).unwrap();
+        let old = SpatialQueryFilter::from_excluded_entities([own]);
+        assert_eq!(
+            spatial
+                .cast_ray(Vec3::ZERO, Dir3::NEG_Z, 10.0, true, &old)
+                .unwrap()
+                .entity,
+            boundary
+        );
+        let filter = SpatialQueryFilter::from_excluded_entities(
+            std::iter::once(own).chain(boundaries.iter()),
+        );
+        let hit = spatial
+            .cast_ray(Vec3::ZERO, Dir3::NEG_Z, 10.0, true, &filter)
+            .unwrap();
+        assert_eq!(hit.entity, scene);
+        assert!((hit.distance - 3.9).abs() < 1e-4);
+    }
     #[test]
     fn approximate_pattern_respects_fov_and_has_azimuth_coverage() {
         let mut quadrants = [false; 4];

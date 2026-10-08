@@ -1,3 +1,7 @@
+## Active 1.6.1 sensor consistency fix (2026-10-09)
+
+User extended local GPU development through 08:42 CST. 1.6.0 immutable package completed previously (56 manifest files; source 5dc12bd). Native fusion testing exposed LiDAR returns from invisible ArenaBoundary containment walls. Fix excludes those entities only from sensor rays, preserving physics; schema/ABI unchanged. Clean committed-source build, tests and performance/package validation remain required. Unrelated radar-capture work in canonical checkout is owned elsewhere and must not be included or reset.
+
 # Daedalus Simulator board
 
 ## Current 1.6.0 fusion-sensor delivery (2026-10-08)
