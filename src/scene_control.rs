@@ -307,6 +307,7 @@ pub fn receive_scene_control_commands(
             request.op.as_str(),
             "configure_navigation_sensors"
                 | "get_navigation_sensors"
+                | "get_navigation_scan_chunk"
                 | "get_navigation_sensor_calibration"
         ) {
             match sensors.request(&request.op, &Value::Object(request.args.clone())) {

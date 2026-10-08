@@ -1,4 +1,4 @@
-# Navigation 1.6.2 sensor measurements
+# Navigation 1.6.3 sensor measurements
 
 Development contract, 2026-10-08. User approved the previously proposed sensor extension and a three-hour local GPU development window. This version uses the low-clearance vehicle and navigation mechanical calibration v2; it is not real MID-360 mounting geometry.
 
@@ -33,3 +33,7 @@ Invisible `ArenaBoundary` containment walls have no RGB surface and now produce 
 ## 1.6.2 configurable measurement density
 
 `configure_navigation_sensors` additionally accepts integer `rays_per_physics_sample` from 20 through 400. Omission keeps the previous 20-ray / nominal 5k-ray/s default. For example, 200 requests nominal 50k rays/s and 5k emitted rays per 25-sample scan. Calibration reports the selected count and nominal rate; actual measurement rate must be measured, since physics catch-up steps can coalesce. Range, FOV, timestamps, distortion, noise and occlusion rules are unchanged. Invalid density fails before changing configuration. This does not claim manufacturer-pattern fidelity or 200k points/s hardware equivalence.
+
+## 1.6.3 complete high-density scan reads
+
+Measurement packet schema is now `daedalus.navigation-sensors/2`. A poll returns at most16 IMU samples and512 scan points to stay below the Scene Control datagram limit. Scan metadata adds `point_offset`, `total_points`, `next_point_offset` (null at completion). Follow `get_navigation_scan_chunk {epoch,scan_seq,point_offset}` using SDK `NavigationClient::scanChunk` or the packaged stream adapter until all points have arrived. Each chunk repeats scan identity and timing; consumers must validate these and count/order before processing a scan. Eight complete scans are retained. Expired sequences, invalid offsets and stale epochs fail explicitly. Never advance after_scan_seq on a partial scan. On epoch/error discard the partial assembly. Consumers needing schema1 must remain on older immutable releases;1.6.2 high-density reads can exceed UDP payload size and are superseded by this version. No world pose/object identity is added.

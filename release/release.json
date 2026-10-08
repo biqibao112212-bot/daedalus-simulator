@@ -1,7 +1,7 @@
 {
   "product": "daedalus-simulator",
-  "version": "1.6.2",
-  "sdk_version": "1.6.2",
+  "version": "1.6.3",
+  "sdk_version": "1.6.3",
   "presentation": {
     "default_mode": "performance",
     "performance_creates_window": false,
@@ -96,7 +96,7 @@
     "online_input": "TCP RGB and actual local gimbal only; consumers must not use world exposure metadata as localization input",
     "sampling_view_is_navigation": false
   },
-  "navigation_sensor_contract": "daedalus.navigation-sensors/1",
+  "navigation_sensor_contract": "daedalus.navigation-sensors/2",
   "navigation_vehicle_profile": "low-clearance",
   "navigation_calibration": "navigation-kinematics.json"
 }

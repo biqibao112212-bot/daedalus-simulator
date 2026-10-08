@@ -1,5 +1,5 @@
 {
-  "sdk_version": "1.6.2",
+  "sdk_version": "1.6.3",
   "shm_magic": "0x54414C05",
   "shm_version": 7,
   "sdk_abi_revision": 2,
@@ -69,7 +69,8 @@
     "set_navigation_gimbal",
     "configure_navigation_sensors",
     "get_navigation_sensor_calibration",
-    "get_navigation_sensors"
+    "get_navigation_sensors",
+    "get_navigation_scan_chunk"
   ],
   "capabilities": [
     "image_identity",
@@ -115,7 +116,7 @@
   "navigation_kinematics_file": "navigation-kinematics.json",
   "navigation_gimbal_state": "navigation profile: actual yaw relative to control chassis; pitch is raw Rx joint angle in radians; readExposureStateForFrame matches exact image",
   "navigation_sensors": {
-    "schema": "daedalus.navigation-sensors/1",
+    "schema": "daedalus.navigation-sensors/2",
     "calibration": "daedalus.navigation-sensor-calibration/1",
     "sdk_methods": [
       "NavigationClient::configureSensors",
@@ -127,6 +128,8 @@
     "profile": "low-clearance only",
     "hardware_fidelity": "MID-360 FOV approximation, reduced point rate, no material optics",
     "documentation": "docs/NAVIGATION_SENSORS.md",
-    "lidar_surface_scope": "physical scene geometry excluding own proxy and invisible arena containment colliders"
+    "lidar_surface_scope": "physical scene geometry excluding own proxy and invisible arena containment colliders",
+    "scan_chunk_operation": "get_navigation_scan_chunk",
+    "scan_history_count": 8
   }
 }

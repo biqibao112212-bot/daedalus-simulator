@@ -14,6 +14,8 @@ const DEFAULT_RAYS_PER_TICK: usize = 20;
 const MAX_RAYS_PER_TICK: usize = 400;
 const TICKS_PER_SCAN: usize = 25;
 const MAX_IMU: usize = 512;
+const SCAN_CHUNK_POINTS: usize = 512;
+const SCAN_HISTORY: usize = 8;
 pub const SENSOR_Y: f32 = crate::navigation_vehicle::BOTTOM_Y + 0.08;
 
 #[derive(Clone, Serialize)]
@@ -64,6 +66,7 @@ pub struct NavigationSensors {
     imu: VecDeque<ImuSample>,
     current: Scan,
     completed: Scan,
+    scan_history: VecDeque<Scan>,
 }
 
 impl Default for NavigationSensors {
@@ -84,6 +87,7 @@ impl Default for NavigationSensors {
             imu: VecDeque::new(),
             current: Scan::default(),
             completed: Scan::default(),
+            scan_history: VecDeque::new(),
         }
     }
 }
@@ -100,6 +104,7 @@ impl NavigationSensors {
         self.imu.clear();
         self.current = Scan::default();
         self.completed = Scan::default();
+        self.scan_history.clear();
         self.rng = StdRng::seed_from_u64(self.seed);
     }
     pub fn request(&mut self, op: &str, args: &Value) -> Result<Value, String> {
@@ -126,14 +131,31 @@ impl NavigationSensors {
                 let epoch_matches = args["epoch"].as_u64() == Some(self.epoch);
                 let after = if epoch_matches { after } else { 0 };
                 let first = self.imu.front().map_or(0, |x| x.seq);
-                let imu: Vec<_> = self.imu.iter().filter(|x| x.seq > after).take(64).collect();
+                let imu: Vec<_> = self.imu.iter().filter(|x| x.seq > after).take(16).collect();
                 let has_scan = args["after_scan_seq"].as_u64().unwrap_or(0) != self.completed.seq
                     || !epoch_matches;
                 Ok(
-                    json!({"schema":"daedalus.navigation-sensors/1", "epoch":self.epoch,
+                    json!({"schema":"daedalus.navigation-sensors/2", "epoch":self.epoch,
                     "episode":self.episode, "clock":"UNIX ns shared with RGB exposure; simulation_time_s for integration",
                     "imu_gap":epoch_matches && after > 0 && after + 1 < first,
-                    "imu":imu, "scan":if has_scan && self.completed.seq > 0 { Some(&self.completed) } else { None }}),
+                    "imu":imu, "scan":if has_scan && self.completed.seq > 0 { Some(scan_chunk(&self.completed,0)?) } else { None }}),
+                )
+            }
+            "get_navigation_scan_chunk" => {
+                if !self.enabled || args["epoch"].as_u64() != Some(self.epoch) {
+                    return Err("sensor disabled or epoch mismatch".into());
+                }
+                let seq = args["scan_seq"].as_u64().ok_or("scan_seq required")?;
+                let offset = args["point_offset"]
+                    .as_u64()
+                    .ok_or("point_offset required")? as usize;
+                let scan = self
+                    .scan_history
+                    .iter()
+                    .find(|scan| scan.seq == seq)
+                    .ok_or("scan expired from bounded history")?;
+                Ok(
+                    json!({"schema":"daedalus.navigation-scan-chunk/1","epoch":self.epoch,"scan":scan_chunk(scan,offset)?}),
                 )
             }
             "get_navigation_sensor_calibration" => {
@@ -147,6 +169,20 @@ impl NavigationSensors {
         let v = self.rng.gen_range(0.0_f32..1.0);
         (-2.0 * u.ln()).sqrt() * (std::f32::consts::TAU * v).cos()
     }
+}
+
+fn scan_chunk(scan: &Scan, offset: usize) -> Result<Value, String> {
+    if offset > scan.points.len() {
+        return Err("point_offset exceeds scan size".into());
+    }
+    let end = (offset + SCAN_CHUNK_POINTS).min(scan.points.len());
+    Ok(
+        json!({"seq":scan.seq,"start_ns":scan.start_ns,"end_ns":scan.end_ns,
+        "start_sim_s":scan.start_sim_s,"end_sim_s":scan.end_sim_s,
+        "points":&scan.points[offset..end],"emitted_rays":scan.emitted_rays,
+        "point_offset":offset,"total_points":scan.points.len(),
+        "next_point_offset":if end<scan.points.len(){Some(end)}else{None}}),
+    )
 }
 
 fn configured_rays(args: &Value) -> Result<usize, String> {
@@ -182,6 +218,7 @@ pub fn calibration(noise: bool, seed: u64, rays_per_tick: usize) -> Value {
             "bias_model":"fixed per-axis offset; no thermal or random-walk model", "gravity_world_m_s2":[0,-9.81,0]},
         "noise_enabled":noise,"seed":seed,"online_truth_fields":false,
         "real_robot_mount":false,"mount_note":"virtual low-clearance proxy, not physical MID-360 at 20cm",
+        "transport":{"schema":"daedalus.navigation-sensors/2","imu_batch_max":16,"scan_chunk_points":SCAN_CHUNK_POINTS,"scan_history_count":SCAN_HISTORY,"scan_chunk_operation":"get_navigation_scan_chunk"},
         "sampling_note":"one observation per changed physics time; catch-up steps can be coalesced and dt_s records actual interval; not hardware-rate certified"})
 }
 
@@ -301,6 +338,11 @@ pub fn sample(
         sensors.current.end_ns = stamp.timestamp_ns;
         sensors.current.end_sim_s = sim_s;
         sensors.completed = sensors.current.clone();
+        let finished = sensors.completed.clone();
+        sensors.scan_history.push_back(finished);
+        while sensors.scan_history.len() > SCAN_HISTORY {
+            sensors.scan_history.pop_front();
+        }
         sensors.tick = 0;
     }
     sensors.previous = Some(now);
@@ -389,6 +431,63 @@ mod tests {
             calibration(true, 41, 200)["lidar"]["nominal_rays_per_second"],
             50000
         );
+    }
+    #[test]
+    fn chunking_preserves_snapshot_order_and_rejects_stale_epochs() {
+        let mut s = NavigationSensors::default();
+        s.enabled = true;
+        s.epoch = 7;
+        let scan = Scan {
+            seq: 3,
+            start_ns: 100,
+            end_ns: 200,
+            start_sim_s: 1.,
+            end_sim_s: 1.1,
+            points: (0..1700)
+                .map(|i| [i as f32 * 0.001, 1., 2., i as f32 * 0.00005])
+                .collect(),
+            emitted_rays: 5000,
+        };
+        s.completed = scan.clone();
+        s.scan_history.push_back(scan.clone());
+        let first = s
+            .request("get_navigation_sensors", &json!({"epoch":7}))
+            .unwrap();
+        assert!(serde_json::to_vec(&first).unwrap().len() < 60000);
+        let mut recovered = first["scan"]["points"].as_array().unwrap().clone();
+        s.completed = Scan {
+            seq: 4,
+            ..Scan::default()
+        };
+        let mut offset = first["scan"]["next_point_offset"].as_u64();
+        while let Some(start) = offset {
+            let next = s
+                .request(
+                    "get_navigation_scan_chunk",
+                    &json!({"epoch":7,"scan_seq":3,"point_offset":start}),
+                )
+                .unwrap();
+            assert_eq!(next["scan"]["seq"], 3);
+            recovered.extend(next["scan"]["points"].as_array().unwrap().iter().cloned());
+            offset = next["scan"]["next_point_offset"].as_u64();
+        }
+        assert_eq!(recovered, json!(scan.points).as_array().unwrap().clone());
+        assert!(
+            s.request(
+                "get_navigation_scan_chunk",
+                &json!({"epoch":6,"scan_seq":3,"point_offset":512})
+            )
+            .is_err()
+        );
+        assert!(
+            s.request(
+                "get_navigation_scan_chunk",
+                &json!({"epoch":7,"scan_seq":3,"point_offset":2000})
+            )
+            .is_err()
+        );
+        s.clear(8, 1, Entity::PLACEHOLDER);
+        assert!(s.scan_history.is_empty());
     }
     #[test]
     fn approximate_pattern_respects_fov_and_has_azimuth_coverage() {
