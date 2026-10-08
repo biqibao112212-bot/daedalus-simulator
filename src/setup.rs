@@ -768,14 +768,25 @@ fn spawn_auto_aim_scene(
         }
     }
 
-    commands.spawn((
-        SceneScoped,
-        WorldAssetRoot(asset_server.load(GltfAssetLabel::Scene(0).from_asset("vehicle.glb"))),
-        Transform::from_translation(local_test_spawn_for_mode(scene_mode))
-            .with_rotation(Quat::from_rotation_y(local_test_yaw_for_mode(scene_mode))),
-        Infantry::new(Team::Red, INFANTRY_THREE_CONFIG),
-        Controlled,
-    ));
+    if crate::navigation_vehicle::enabled() {
+        crate::navigation_vehicle::spawn(
+            commands,
+            meshes,
+            materials,
+            config,
+            local_test_spawn_for_mode(scene_mode),
+            local_test_yaw_for_mode(scene_mode),
+        );
+    } else {
+        commands.spawn((
+            SceneScoped,
+            WorldAssetRoot(asset_server.load(GltfAssetLabel::Scene(0).from_asset("vehicle.glb"))),
+            Transform::from_translation(local_test_spawn_for_mode(scene_mode))
+                .with_rotation(Quat::from_rotation_y(local_test_yaw_for_mode(scene_mode))),
+            Infantry::new(Team::Red, INFANTRY_THREE_CONFIG),
+            Controlled,
+        ));
+    }
 
     if scene_mode == AutoAimSceneMode::ShootingRange {
         spawn_shooting_range_targets(commands, asset_server, capture_scene_profile);

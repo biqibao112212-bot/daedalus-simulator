@@ -198,7 +198,11 @@ impl NavigationApi<'_, '_> {
                 self.control.owned = true;
                 if let Ok((mut transform, mut g)) = self.gimbal.single_mut() {
                     g.local_yaw = yaw;
-                    g.pitch = -25.0_f32.to_radians();
+                    g.pitch = if crate::navigation_vehicle::enabled() {
+                        0.0
+                    } else {
+                        -25.0_f32.to_radians()
+                    };
                     transform.rotation = Quat::from_euler(EulerRot::YXZ, g.local_yaw, g.pitch, 0.0);
                 }
                 self.control.episode += 1;
@@ -214,6 +218,9 @@ impl NavigationApi<'_, '_> {
 }
 
 pub fn geometry() -> Value {
+    if crate::navigation_vehicle::enabled() {
+        return crate::navigation_vehicle::geometry();
+    }
     json!({"schema":"daedalus.vehicle-geometry/1","vehicle":"controlled-infantry",
         "units":"m","world_axes":"right-handed +Y up","body_axes":"+X right,+Y up,-Z forward",
         "motion_model":"holonomic_dynamic_rigid_body","body_collider":{"shape":"cylinder","radius_m":0.2593615,"height_m":0.231298,"center_m":[0.0,-0.115649,0.0],"margin_m":0.005},

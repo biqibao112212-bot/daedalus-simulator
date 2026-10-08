@@ -8,6 +8,19 @@
 - Active Linux release target: simulator `1.4.0-learning-r2`, SDK
   `1.4.0-learning-r1`; repair headless mode without changing TCP v1 / SHM v7 / ABI r2
 
+## Low-clearance navigation development (2026-10-08)
+
+- User explicitly approved changing the navigation test vehicle to fit the opening,
+  without requiring real-car height or the stock exterior. This authorizes this
+  owner-side vehicle change; it does not implement the proposed LiDAR sensor stack.
+- New navigation source defaults to a low-clearance procedural proxy; `stock`
+  remains selectable. Public geometry/calibration changes are described in
+  `docs/NAVIGATION_LOW_CLEARANCE.md`. No formal package or consumer lock is changed.
+- 2026-10-08 19:18 CST: user explicitly lifted the local GPU prohibition and
+  authorized three hours of local development, retrieving only needed assets
+  from the AutoDL instance running without GPU. Current window ends ~22:18 CST.
+  The prior sensor proposal is now approved for owner-side implementation.
+
 ## Navigation 1.5.0 (approved 2026-10-07)
 
 - Branched from `48240c3`; `main` is an ancestor. Preserves r2 headless fix.

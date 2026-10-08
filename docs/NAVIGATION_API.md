@@ -182,6 +182,13 @@ single-step edges and actual ramps. Region IDs are not structure-class labels.
 
 ## Geometry and rules
 
+Development update (not part of the immutable 1.5.0 package): navigation builds
+now provide a low-clearance test vehicle; see
+[NAVIGATION_LOW_CLEARANCE.md](NAVIGATION_LOW_CLEARANCE.md). Its complete hull and
+camera kinematics differ from the stock asset. Consumers must inspect
+`get_vehicle_geometry`; stock 1.5.0 camera calibration is not valid for the new
+profile. The dimensions below describe the stock vehicle.
+
 `get_vehicle_geometry` publishes implementation dimensions, collision cylinder,
 render rest-pose bounds and motion constraints. Armor plates add mesh colliders.
 The current hull does not model full roof collision or wheels/suspension. Maximum

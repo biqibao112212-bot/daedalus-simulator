@@ -1,0 +1,64 @@
+{
+  "schema": "daedalus.navigation-low-clearance-cpu/1",
+  "date": "2026-10-08",
+  "execution": "CPU only; MinimalPlugins, TransformPlugin, Avian PhysicsPlugins; no renderer",
+  "command": "cargo test --offline --locked --release --target x86_64-unknown-linux-gnu --features talos,distribution-release,navigation-release navigation_vehicle::tests -- --nocapture",
+  "result": {
+    "passed": 3,
+    "failed": 0,
+    "filtered_out": 218,
+    "test_seconds": 1.03
+  },
+  "inputs_sha256": {
+    "src/navigation_vehicle.rs": "29cc912e3b1831eaf1fac45e5eca3194c64c17602739523fc1839dac1ce33357",
+    "assets/GROUND.glb": "91a8fbbbe0eca7d5c9d889ae4255f65a00ca5883a6cce0666cf3c766b6c933e4",
+    "assets/vehicle.glb": "1cc0a3cd1ab05bc9822b616271db3afb64d078e56b9bbf452a8acc6d9bad0a6f"
+  },
+  "body": {
+    "radius_m": 0.2593615,
+    "closed_collision_height_m": 0.1,
+    "margin_m": 0.005,
+    "mass_kg": 15
+  },
+  "terrain_runs": {
+    "fixed_hz": 250,
+    "substeps": 8,
+    "horizontal_speed_mps": 0.2,
+    "settle_steps": 250,
+    "max_drive_steps": 4000,
+    "vertical_position_override": false,
+    "max_lateral_departure_m": 0.05,
+    "initial_root_xyz_m": [
+      [
+        -1.4,
+        0.035575706,
+        -5.95
+      ],
+      [
+        1.4,
+        0.035575706,
+        5.95
+      ]
+    ],
+    "endpoints_xyz_m": [
+      [
+        -0.39950186,
+        0.005199764,
+        -5.94998
+      ],
+      [
+        0.39978522,
+        0.008561257,
+        5.949992
+      ]
+    ]
+  },
+  "scope_limits": [
+    "Isolated terrain physics fixture, not full-scene rendering or navigation acceptance.",
+    "Only both outer low-beam openings checked; inner low arches and full routes remain unverified.",
+    "Horizontal velocity prescribed by test, not the full SDK/navigation controller.",
+    "Prior static flat-pose sweep hit approach terrain; it is not claimed valid.",
+    "Real vehicle and 20cm MID-360 mounting are not represented by the proxy.",
+    "Immutable 1.5.0 release and consumer pin remain unchanged."
+  ]
+}

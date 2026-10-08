@@ -12,6 +12,7 @@ mod integrated_auto_aim;
 mod navigation;
 #[cfg(feature = "talos")]
 mod navigation_capture;
+mod navigation_vehicle;
 mod network_bridge;
 mod robomaster;
 mod runtime_capabilities;

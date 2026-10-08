@@ -1,6 +1,23 @@
 # Daedalus Simulator board
 
-## Active 1.5.0 navigation release
+## Current low-clearance vehicle task (2026-10-08)
+
+- Implemented a navigation-only closed collision envelope, lowered camera and
+  explicit calibration v2. Stock GLB and formal 1.5.0 package remain immutable.
+- CPU validation: 3/3 passed. Actual GROUND_DENSE physics crossed both outer
+  openings with a closed roof collider, no vertical position override, and <5cm
+  lateral departure. Evidence: docs/evidence/navigation-low-clearance-cpu-20261008.json.
+  This fixture excludes other assets and localization/navigation.
+- 19:18 CST user reopened local GPU use and approved a three-hour local fusion
+  development window. Complete the prior commit/performance gate, then implement
+  the proposed public LiDAR/IMU extension. AutoDL is asset storage without GPU.
+- Formal new-version calibration, render and closed-loop acceptance are outstanding;
+  source changes must not be represented as a certified new Release.
+- Retention: decisions in these three private context files; public geometry docs
+  and CPU evidence stay owner-controlled. Existing GLBs/releases/captures are
+  protected. Current build/log outputs are reproducible; no assets were deleted.
+
+## Completed 1.5.0 navigation release
 
 - Branch `release/navigation-1.5.0` from `48240c3` (contains main); user approved
   simulator changes and latest RM2026 rule references. Existing untracked TeX,

@@ -333,3 +333,17 @@ The four demonstrated short openings are low beam structures, not long tunnels;
 platform step edges and individual ramps must not be promoted to multi-step
 staircases or periodic waves. Source winding, visible-side normal and structural
 class remain separate annotations. No local GPU work was authorized for this audit.
+
+## Low-clearance test vehicle authorization and geometry
+
+2026-10-08: user explicitly prioritizes passage over original vehicle height.
+Use a procedural navigation proxy with unchanged horizontal body radius and a
+closed roof collider; never obtain passage by disabling collision or teleporting.
+The old 0.89696 m rest AABB includes upper accessory nodes and all mesh variants,
+not just the 0.23104 m chassis, and is not a real-car measurement. Public evidence
+records this distinction. Real MID-360 mount height (~20 cm) is not total height.
+
+Camera placement changes require explicitly different mechanical calibration;
+legacy 1.5.0 calibration is invalid for the proxy. Preserve stock mode and immutable
+Releases, and require a new release/consumer pin before deployment claims. CPU
+terrain passage is narrower evidence than full-scene autonomous navigation.

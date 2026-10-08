@@ -33,6 +33,11 @@ pub fn update_camera_follow(
 
     match mode.0 {
         FollowingType::Robot => {
+            if crate::navigation_vehicle::enabled() {
+                *camera_transform =
+                    crate::navigation_vehicle::camera_pose(&infantry, gimbal_transform);
+                return;
+            }
             let launch_offset_transform = launch_offset.into_inner();
             let gimbal_world_rotation = infantry.rotation * gimbal_transform.rotation;
             let camera_local = launch_offset_transform.translation
