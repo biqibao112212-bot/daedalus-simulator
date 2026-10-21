@@ -1,0 +1,11 @@
+{
+  "version": "1.4.0-learning-r3",
+  "release_path": "/root/gpufree-data/aim-prediction/releases/daedalus-simulator/1.4.0-learning-r3/linux-x86_64",
+  "files_verified": 48,
+  "sdk_header_version_matched": true,
+  "v2_schema_packaged": true,
+  "default_wrapper_points_to_r3": true,
+  "package_native_startup_and_sdk_health": true,
+  "preview_mode": "performance/no window",
+  "legacy_wrapper_backup": "/root/gpufree-data/aim-prediction/tools/start-simulator-headless-learning-r2"
+}
