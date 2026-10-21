@@ -2444,6 +2444,7 @@ mod tests {
         let mut app = App::new();
         app.insert_resource(ExposureWallTimestamp::default())
             .insert_resource(AutoAimSceneState::new(AutoAimSceneMode::ShootingRange))
+            .init_resource::<crate::capture_scenario::CaptureScenarioState>()
             .insert_resource(config)
             .insert_resource(ShootingRangeTruthGimbalStats::from_config(config))
             .add_systems(Update, apply_shooting_range_truth_gimbal);

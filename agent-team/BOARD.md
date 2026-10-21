@@ -192,3 +192,5 @@
 ## Learning r3 capture interface (2026-10-22)
 
 Learning r3 implementation and SDK validation are in progress. Typed SDK9/9 passed; Rust type check initially found a mutability error that is fixed. Clean committed native Release tests, T4 render/identity/lighting/reset validation, performance evidence and immutable packaging are still required. No new package or consumer lock is claimed yet.
+
+- 首次正式Rust回归：221项通过，1个既有truth-gimbal最小App测试未初始化新资源而失败。已补齐该测试夹具；保留失败日志，重新执行完整正式构建，不据此宣称Release通过。
