@@ -98,9 +98,12 @@ pub struct CornerLabelRecord {
     pub future_truth_included: bool,
 }
 
+pub const CORNER_LABEL_PARTIAL_SCHEMA_VERSION: &str = "daedalus.offline-exact-corners/2";
+
 impl CornerLabelRecord {
     fn is_valid_for(&self, frame_seq: u64, timestamp_ns: u64, width: u32, height: u32) -> bool {
-        self.schema_version == CORNER_LABEL_SCHEMA_VERSION
+        (self.schema_version == CORNER_LABEL_SCHEMA_VERSION
+            || self.schema_version == CORNER_LABEL_PARTIAL_SCHEMA_VERSION)
             && self.producer_epoch == 0
             && self.frame_seq == frame_seq
             && self.timestamp_ns == timestamp_ns
@@ -369,6 +372,7 @@ pub fn extract_corner_label_data(
     markers: Extract<Query<(&GlobalTransform, &MarkerData)>>,
     parents: Extract<Query<&ChildOf>>,
     motion_state: Extract<Res<ShootingRangeControlState>>,
+    scenario: Extract<Option<Res<crate::capture_scenario::CaptureScenarioState>>>,
     camera: Extract<Single<(&Projection, &GlobalTransform), With<CaptureCamera>>>,
     config: Res<CaptureConfig>,
 ) {
@@ -377,6 +381,10 @@ pub fn extract_corner_label_data(
         return;
     }
 
+    let allow_partial = scenario
+        .as_ref()
+        .and_then(|state| state.config.as_ref())
+        .is_some_and(|config| config.allow_partial_corner_labels);
     let mut by_target = HashMap::new();
     for (entity, target, global, linear, angular, active, visibility, inherited) in &targets {
         if active.is_none() {
@@ -530,7 +538,12 @@ pub fn extract_corner_label_data(
                 "out_of_frame"
             };
             target_records.push(CornerLabelRecord {
-                schema_version: CORNER_LABEL_SCHEMA_VERSION.to_string(),
+                schema_version: if allow_partial {
+                    CORNER_LABEL_PARTIAL_SCHEMA_VERSION
+                } else {
+                    CORNER_LABEL_SCHEMA_VERSION
+                }
+                .to_string(),
                 producer_epoch: 0,
                 frame_seq: frame_stamp.frame_seq,
                 timestamp_ns: frame_stamp.timestamp_ns,
@@ -568,11 +581,10 @@ pub fn extract_corner_label_data(
             });
         }
 
-        // Schema v1 is a strict Z4 training contract. A single marker that is
-        // behind the camera, non-finite, or screen-degenerate makes this
-        // target exposure ambiguous for consumers; drop the whole exposure
-        // rather than serializing a misleading partial target.
-        if complete_z4_records(&target_records) {
+        // Legacy /1 retains its strict Z4 contract. Explicit /2 keeps valid
+        // projectable slots; omitted slots remain unknown to consumers and
+        // must not become training negatives or confirmed detection misses.
+        if target_records_eligible(&target_records, allow_partial) {
             records.extend(target_records);
         }
     }
@@ -587,6 +599,23 @@ pub fn extract_corner_label_data(
             records,
         });
     }
+}
+
+fn target_records_eligible(records: &[CornerLabelRecord], allow_partial: bool) -> bool {
+    if !allow_partial {
+        return complete_z4_records(records);
+    }
+    !records.is_empty()
+        && records.len() <= 4
+        && records
+            .iter()
+            .all(|r| r.target_number == 3 && r.relative_slot < 4)
+        && records
+            .iter()
+            .map(|r| r.relative_slot)
+            .collect::<HashSet<_>>()
+            .len()
+            == records.len()
 }
 
 fn complete_z4_records(records: &[CornerLabelRecord]) -> bool {
@@ -848,6 +877,18 @@ mod tests {
             "daedalus-{name}-{}-{unique}.jsonl",
             std::process::id()
         ))
+    }
+
+    #[test]
+    fn per_plate_v2_is_explicit_and_does_not_weaken_legacy_z4() {
+        let mut row = sample_record();
+        row.schema_version = CORNER_LABEL_PARTIAL_SCHEMA_VERSION.into();
+        let rows = vec![row.clone()];
+        assert!(!target_records_eligible(&rows, false));
+        assert!(target_records_eligible(&rows, true));
+        assert!(!target_records_eligible(&[row.clone(), row.clone()], true));
+        assert!(!target_records_eligible(&[], true));
+        assert!(row.is_valid_for(row.frame_seq, row.timestamp_ns, 1440, 1080));
     }
 
     fn sample_record() -> CornerLabelRecord {

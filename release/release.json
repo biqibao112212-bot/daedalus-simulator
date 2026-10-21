@@ -119,6 +119,14 @@
     "fixed_intrinsics": true,
     "physical_exposure_integration": false,
     "physical_motion_blur": false,
-    "seed_semantics": "identifier for explicit collector-expanded settings; no bitwise GPU determinism guarantee"
+    "seed_semantics": "identifier for explicit collector-expanded settings; no bitwise GPU determinism guarantee",
+    "partial_corner_labels": {
+      "config_key": "allow_partial_corner_labels",
+      "default": false,
+      "schema_version": "daedalus.offline-exact-corners/2",
+      "schema_file": "schemas/offline-exact-corners-v2.schema.json",
+      "missing_slots": "unknown; exclude from negative labels and recall denominators",
+      "legacy_default": "strict Z4 /1 unchanged"
+    }
   }
 }

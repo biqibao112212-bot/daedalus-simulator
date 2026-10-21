@@ -194,3 +194,5 @@
 Learning r3 implementation and SDK validation are in progress. Typed SDK9/9 passed; Rust type check initially found a mutability error that is fixed. Clean committed native Release tests, T4 render/identity/lighting/reset validation, performance evidence and immutable packaging are still required. No new package or consumer lock is claimed yet.
 
 - 首次正式Rust回归：221项通过，1个既有truth-gimbal最小App测试未初始化新资源而失败。已补齐该测试夹具；保留失败日志，重新执行完整正式构建，不据此宣称Release通过。
+
+- 运行验收发现旧Z4严格导出在侧板退化时会丢掉同曝光正面标签（元数据88/88匹配但部分配置角点0行）。保留/1；获批采集接口新增显式allow_partial_corner_labels选项，/2逐板保留可投影槽位，缺失槽未知不作背景。正式发布要求新增模式覆盖默认正视、远距、明暗、动态与reset，并保留逐帧标注分母。

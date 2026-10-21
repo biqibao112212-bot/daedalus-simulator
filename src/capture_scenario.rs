@@ -24,6 +24,9 @@ pub struct CaptureScenario {
     pub light_direction_world: [f32; 3],
     pub directional_rgb: [f32; 3],
     pub shadows: bool,
+    /// Explicit offline v2 export; unlisted plates remain unknown, never negative.
+    #[serde(default)]
+    pub allow_partial_corner_labels: bool,
 }
 
 pub fn ros_to_bevy(p: [f32; 3]) -> Vec3 {
@@ -247,6 +250,7 @@ mod tests {
             light_direction_world: [1., 0., -1.],
             directional_rgb: [0.9, 0.95, 1.],
             shadows: false,
+            allow_partial_corner_labels: false,
         }
     }
     #[test]

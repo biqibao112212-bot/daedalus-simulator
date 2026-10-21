@@ -73,6 +73,11 @@
     },
     "shadows": {
       "type": "boolean"
+    },
+    "allow_partial_corner_labels": {
+      "type": "boolean",
+      "default": false,
+      "description": "Explicit offline per-plate v2 export; missing plates are unknown, not background."
     }
   },
   "$defs": {

@@ -28,3 +28,22 @@ Reset reports `camera_mode=mechanical_follow_camera`; active fixtures report
 `detached_capture_fixture`. Finite input vectors whose squared magnitude
 overflows f32 are rejected before normalization. The SDK header version is
 `1.4.0-learning-r3`, matching the release contract; CMake uses numeric 1.4.0.
+
+## Explicit per-plate offline export
+
+Legacy exact-corner schema1 requires all four armor projections to be valid.
+For example, a perfectly frontal view may make a side plate screen-degenerate;
+legacy export then drops all four rows, including the visible front plate.
+Set `CaptureScenario::allow_partial_corner_labels=true` to opt into schema
+`daedalus.offline-exact-corners/2` while that fixture is active. Each emitted
+row retains exact exposure identity and physical slot. An exposure may have
+1..4 distinct projected slots; missing slots are unknown, not background or
+confirmed misses. Collectors must ignore unknown slots in training negatives
+and recall denominators and record per-frame annotation coverage. They must
+not keep the legacy four-row prerequisite when consuming v2.
+
+This option does not infer depth occlusion or change screen-canonical corner
+order. It exports projectable geometry, including back-facing/out-of-frame
+rows where defined; consumers still apply declared visibility/facing criteria.
+Old /1 behavior is unchanged when false and after reset. Warm-up/reset rows
+can use /1 in the same file, so readers must check every row's schema version.

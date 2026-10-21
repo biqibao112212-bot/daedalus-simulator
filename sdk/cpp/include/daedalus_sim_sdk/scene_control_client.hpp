@@ -78,6 +78,7 @@ struct CaptureScenario {
   std::array<float,3> light_direction_world{1,0,-1};
   std::array<float,3> directional_rgb{0.9F,0.95F,1};
   bool shadows = false;
+  bool allow_partial_corner_labels = false;
 };
 
 struct RuneState {

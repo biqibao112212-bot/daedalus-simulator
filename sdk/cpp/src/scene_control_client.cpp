@@ -357,7 +357,7 @@ ClientResult<std::string> encodeCaptureScenarioArgs(const CaptureScenario& v) {
   j<<",\"camera_roll_deg\":"<<v.camera_roll_deg;vec("target_position_world_m",v.target_position_world_m);vec("target_rpy_deg",v.target_rpy_deg);
   j<<",\"ambient_brightness\":"<<v.ambient_brightness;vec("ambient_rgb",v.ambient_rgb);
   j<<",\"directional_illuminance_lux\":"<<v.directional_illuminance_lux;vec("light_direction_world",v.light_direction_world);vec("directional_rgb",v.directional_rgb);
-  j<<",\"shadows\":"<<(v.shadows?"true":"false")<<'}';return ClientResult<std::string>::success(j.str());
+  j<<",\"shadows\":"<<(v.shadows?"true":"false")<<",\"allow_partial_corner_labels\":"<<(v.allow_partial_corner_labels?"true":"false")<<'}';return ClientResult<std::string>::success(j.str());
 }
 
 ClientResult<std::string> encodeRuneStateArgs(const RuneState& state) {
