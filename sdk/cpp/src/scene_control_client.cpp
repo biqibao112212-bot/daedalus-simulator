@@ -348,7 +348,7 @@ ClientResult<std::string> encodeCaptureScenarioArgs(const CaptureScenario& v) {
   for(const auto& a:{v.camera_position_world_m,v.target_position_world_m})if(std::abs(a[0])>30||std::abs(a[1])>30||a[2]<0||a[2]>3)return failure();
   for(float a:v.target_rpy_deg)if(std::abs(a)>180)return failure();
   float d=0,l=0;for(int k=0;k<3;++k){float x=v.camera_look_at_world_m[k]-v.camera_position_world_m[k];d+=x*x;l+=v.light_direction_world[k]*v.light_direction_world[k];}
-  if(d<.0025F||l<1e-8F||!std::isfinite(v.ambient_brightness)||v.ambient_brightness<0||v.ambient_brightness>5000||!std::isfinite(v.directional_illuminance_lux)||v.directional_illuminance_lux<0||v.directional_illuminance_lux>200000)return failure();
+  if(!std::isfinite(d)||!std::isfinite(l)||d<.0025F||l<1e-8F||!std::isfinite(v.ambient_brightness)||v.ambient_brightness<0||v.ambient_brightness>5000||!std::isfinite(v.directional_illuminance_lux)||v.directional_illuminance_lux<0||v.directional_illuminance_lux>200000)return failure();
   for(const auto& a:{v.ambient_rgb,v.directional_rgb})for(float x:a)if(x<0||x>1)return failure();
   std::ostringstream j;j<<std::setprecision(9);
   auto vec=[&j](const char* key,const std::array<float,3>& a){j<<",\""<<key<<"\":["<<a[0]<<','<<a[1]<<','<<a[2]<<']';};

@@ -63,10 +63,13 @@ impl CaptureScenario {
                 "camera height must be>=0.05m; angles must be finite in[-180,180]deg".into(),
             );
         }
-        if ros_to_bevy(self.light_direction_world).length_squared() < 1e-8
-            || ros_to_bevy(self.camera_look_at_world_m)
-                .distance_squared(ros_to_bevy(self.camera_position_world_m))
-                < 0.0025
+        let light_norm = ros_to_bevy(self.light_direction_world).length_squared();
+        let view_norm = ros_to_bevy(self.camera_look_at_world_m)
+            .distance_squared(ros_to_bevy(self.camera_position_world_m));
+        if !light_norm.is_finite()
+            || !view_norm.is_finite()
+            || light_norm < 1e-8
+            || view_norm < 0.0025
         {
             return Err(
                 "light direction must be nonzero and camera look-at distance must be>=0.05m".into(),
@@ -134,7 +137,7 @@ impl CaptureScenarioState {
     }
     pub fn describe(&self) -> serde_json::Value {
         serde_json::json!({"revision":self.revision,"applied":self.applied(),"enabled":self.config.is_some(),
-            "camera_mode":"detached_capture_fixture","mechanical_gimbal_camera_chain_valid":self.config.is_none(),
+            "camera_mode":if self.config.is_some() {"detached_capture_fixture"} else {"mechanical_follow_camera"},"mechanical_gimbal_camera_chain_valid":self.config.is_none(),
             "physical_exposure_integration":false,"physical_motion_blur":false,"config":self.config})
     }
 }
@@ -277,6 +280,12 @@ mod tests {
         f = fixture();
         f.target_rpy_deg[0] = f32::NAN;
         assert!(f.validate().is_err());
+        f = fixture();
+        f.light_direction_world = [f32::MAX; 3];
+        assert!(f.validate().is_err());
+        f = fixture();
+        f.camera_look_at_world_m = [f32::MAX; 3];
+        assert!(f.validate().is_err());
     }
     #[test]
     fn scenario_is_atomic_and_revision_requires_both_appliers() {
@@ -290,6 +299,7 @@ mod tests {
         s.clear();
         assert!(!s.applied());
         assert!(s.config.is_none());
+        assert_eq!(s.describe()["camera_mode"], "mechanical_follow_camera");
     }
     #[test]
     fn vertical_camera_view_has_finite_rotation() {

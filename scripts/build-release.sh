@@ -31,7 +31,10 @@ prune_non_linux_builds() {
     for path in "$ROOT/target"/*; do
       [[ -d "$path" ]] || continue
       name="$(basename -- "$path")"
-      if [[ "$name" != "$TARGET" ]]; then
+      # Explicit cross-target builds still place Linux host proc-macros and
+      # build scripts in target/release. This is the single build's dependency
+      # cache, not another simulator build or executable.
+      if [[ "$name" != "$TARGET" && "$name" != release ]]; then
         remove_reproducible_build_dir "$path"
       fi
     done
@@ -84,9 +87,28 @@ if [[ -f "$BUILD_STAMP" && -x "$BINARY" && -f "$SDK_CONFIG" ]] &&
   exit 0
 fi
 
-# A changed build key replaces the previous Linux build. Source history lives
-# in Git, so repository-local build products never accumulate by revision.
-remove_reproducible_build_dir "$ROOT/target/$TARGET/release"
+# Retain one Linux build and its dependency cache. A source-only change
+# replaces this package's outputs via Cargo; changed toolchains/dependency
+# declarations still replace all build outputs. No binaries accumulate by ref.
+REUSE_DEPENDENCIES=0
+if [[ -f "$BUILD_STAMP" ]] &&
+   grep -Fqx "target=$TARGET" "$BUILD_STAMP" &&
+   grep -Fqx "features=$FEATURES" "$BUILD_STAMP" &&
+   grep -Fqx "rustc_id=$RUSTC_ID" "$BUILD_STAMP" &&
+   grep -Fqx "cmake_id=$CMAKE_ID" "$BUILD_STAMP" &&
+   grep -Fqx "cxx_id=$CXX_ID" "$BUILD_STAMP"; then
+  PREVIOUS_SOURCE="$(sed -n 's/^source_commit=//p' "$BUILD_STAMP")"
+  if [[ -n "$PREVIOUS_SOURCE" ]] && git -C "$ROOT" cat-file -e "$PREVIOUS_SOURCE^{commit}" 2>/dev/null &&
+     git -C "$ROOT" diff --quiet "$PREVIOUS_SOURCE" "$SOURCE_COMMIT" -- Cargo.toml Cargo.lock build.rs crates; then
+    REUSE_DEPENDENCIES=1
+  fi
+fi
+if [[ "$REUSE_DEPENDENCIES" == 1 ]]; then
+  cargo clean --release --target "$TARGET" --package daedalus
+else
+  remove_reproducible_build_dir "$ROOT/target/$TARGET/release"
+  remove_reproducible_build_dir "$ROOT/target/release"
+fi
 remove_reproducible_build_dir "$BUILD_ROOT"
 
 mkdir -p "$BUILD_ROOT"

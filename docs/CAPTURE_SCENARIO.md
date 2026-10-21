@@ -23,3 +23,8 @@ seed is a configuration identifier. A collector may deterministically expand a s
 Runtime capabilities, release.json and SDK contract advertise physical_exposure_integration=false and physical_motion_blur=false. No shutter integration, sensor gain/noise, rolling shutter or physical motion-blur model is introduced. Offline brightness/noise/blur augmentation may be used for training if separately labeled; it is not physical-camera validation. Online input remains RGB and permitted camera metadata. Ground truth and exact-corner exports are only supervision/scoring inputs, never detector/PnP/predictor inputs.
 
 Normal operation remains headless/performance with offscreen capture. This learning feature is unavailable in contest distributions and adds no inference upload or target-truth injection endpoint.
+
+Reset reports `camera_mode=mechanical_follow_camera`; active fixtures report
+`detached_capture_fixture`. Finite input vectors whose squared magnitude
+overflows f32 are rejected before normalization. The SDK header version is
+`1.4.0-learning-r3`, matching the release contract; CMake uses numeric 1.4.0.
