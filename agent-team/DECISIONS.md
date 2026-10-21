@@ -294,3 +294,5 @@
 Capture scenarios are explicit learning-only detached 3D fixtures, not mechanical gimbal or navigation results. Camera/target FLU pose, light settings and seed identifier are recorded; no hidden randomization, shutter integration or physical motion blur is claimed. Original r2 packages/assets and consumer model weights are protected. Publish through a new learning Release/SDK, then let consumers update their own locks.
 
 - Linux正式构建仍保留唯一target/x86_64-unknown-linux-gnu/release及SDK install。源码变化时用cargo clean -p daedalus替换本包产物，保留同工具链、同Cargo依赖的编译缓存；工具链或依赖声明变化仍完整替换构建缓存。target/release中的Linux宿主proc-macro/build-script缓存属于同一次构建，不作为第二份模拟器产物。
+
+- 正式构建中断或测试失败后可用DAEDALUS_REUSE_DEPENDENCY_CACHE=1恢复Cargo依赖缓存；仍清理本包产物并完整运行Rust/SDK测试、构建与安装。该选项不跳过任何发布或性能门禁。

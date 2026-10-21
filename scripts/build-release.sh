@@ -103,6 +103,12 @@ if [[ -f "$BUILD_STAMP" ]] &&
     REUSE_DEPENDENCIES=1
   fi
 fi
+# Recovery after an interrupted/failed build has no completed build stamp.
+# This only retains Cargo's fingerprint-checked dependency cache; every test,
+# simulator build, SDK build and installation below still runs normally.
+if [[ "${DAEDALUS_REUSE_DEPENDENCY_CACHE:-0}" == 1 ]]; then
+  REUSE_DEPENDENCIES=1
+fi
 if [[ "$REUSE_DEPENDENCIES" == 1 ]]; then
   cargo clean --release --target "$TARGET" --package daedalus
 else

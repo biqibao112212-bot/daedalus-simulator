@@ -888,7 +888,7 @@ mod tests {
         assert!(target_records_eligible(&rows, true));
         assert!(!target_records_eligible(&[row.clone(), row.clone()], true));
         assert!(!target_records_eligible(&[], true));
-        assert!(row.is_valid_for(row.frame_seq, row.timestamp_ns, 1440, 1080));
+        assert!(row.is_valid_for(row.frame_seq, row.timestamp_ns, 100, 100));
     }
 
     fn sample_record() -> CornerLabelRecord {
