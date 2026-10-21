@@ -296,3 +296,5 @@ Capture scenarios are explicit learning-only detached 3D fixtures, not mechanica
 - Linux正式构建仍保留唯一target/x86_64-unknown-linux-gnu/release及SDK install。源码变化时用cargo clean -p daedalus替换本包产物，保留同工具链、同Cargo依赖的编译缓存；工具链或依赖声明变化仍完整替换构建缓存。target/release中的Linux宿主proc-macro/build-script缓存属于同一次构建，不作为第二份模拟器产物。
 
 - 正式构建中断或测试失败后可用DAEDALUS_REUSE_DEPENDENCY_CACHE=1恢复Cargo依赖缓存；仍清理本包产物并完整运行Rust/SDK测试、构建与安装。该选项不跳过任何发布或性能门禁。
+
+- 精确角点/1的四板完整性是保留的兼容契约；独立采集fixture显式allow_partial_corner_labels=true才使用逐板/2。标签可投影不等于已通过遮挡测试，未列出的槽位为未知。新导出不添加未来真值，也不允许标签进入在线感知或预测。

@@ -189,4 +189,7 @@ evidence only.
 
 ## Learning r3 capture interface (2026-10-22)
 
-Approved 2026-10-22: learning r3 adds public capture scenario configuration for target3/camera world pose and height plus rendered lighting, derived only from learning r2 commit48240c3. Remote owner checkout is /root/gpufree-data/aim-prediction/repos/daedalus-simulator, branch release/learning-linux-1.4.0-r3. Navigation/radar changes in the canonical desktop checkout remain unrelated. No consumer implementation is copied here.
+- 用户已批准位姿、高差与光照接口；学习版1.4.0-learning-r3与同版SDK独立派生自learning-r2源码。相机/目标FLU位姿、高差、实际渲染光照、延迟ACK、get/reset与默认原生1440×1080得到验证；SHM7/ABI2不变。
+- 完整Rust223/223与C++SDK9/9通过；11条件88帧同曝光身份、位姿/旋转、实际明暗、平移/组合运动和reset通过。逐板/2共264条匹配角点，每帧均有可用标签；旧/1默认四板规则保持不变。缺失槽位为未知，不可作负样本或已确认漏检。
+- T4默认无窗口性能：main=328.734Hz、capture-copy=198.839Hz、preview=0Hz。它是模拟器提交性能，不是视觉模型推理FPS；正式证据与验收摘要见benchmarks/1.4.0-learning-r3。
+- 本次原生二进制源码93cee98；现有模型、训练资产、旧Release及失败尝试均保留。机械云台链、真实快门积分与物理运动模糊不由本采集fixture验证。即将通过官方脚本生成新版本不可变包，禁止覆盖r2。
