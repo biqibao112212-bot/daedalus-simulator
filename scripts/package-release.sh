@@ -142,6 +142,8 @@ cp -- "$ROOT/release/INTERNAL_LAB_USE_NOTICE.md" "$TARGET_DIR/INTERNAL_LAB_USE_N
 cp -- "$TARGET_DIR/README_ZH.md" "$ROOT/sdk/README.md" \
   "$ROOT/SIMULATOR_TROUBLESHOOTING.md" "$TARGET_DIR/docs/"
 cp -- "$ROOT/sdk/contract.json" "$TARGET_DIR/docs/sdk-contract.json"
+cp -- "$ROOT/docs/CAPTURE_SCENARIO.md" "$TARGET_DIR/docs/"
+cp -- "$ROOT/sdk/schemas/capture-scenario-v1.schema.json" "$TARGET_DIR/schemas/"
 cp -a -- "$SDK_INSTALL/." "$TARGET_DIR/sdk/"
 chmod +x "$TARGET_DIR/start-simulator.sh" "$TARGET_DIR/install-linux.sh" \
   "$TARGET_DIR/bin/daedalus" \

@@ -1,5 +1,5 @@
 {
-  "sdk_version": "1.4.0-learning-r1",
+  "sdk_version": "1.4.0-learning-r3",
   "shm_magic": "0x54414C05",
   "shm_version": 7,
   "sdk_abi_revision": 2,
@@ -8,7 +8,10 @@
   "image_channels": 3,
   "shm_image_format": "rgb24",
   "tcp_image_default_format": "rgba32",
-  "tcp_image_supported_formats": ["rgb24", "rgba32"],
+  "tcp_image_supported_formats": [
+    "rgb24",
+    "rgba32"
+  ],
   "meta_size": 76992,
   "tcp_image_protocol": 1,
   "tcp_image_port": 5602,
@@ -23,10 +26,23 @@
     "enabled_by_default": true,
     "disable_environment_variable": "DAEDALUS_LEARNING_TRUTH=0",
     "sdk_method": "TalosMetadataReader::readGroundTruthForFrame",
-    "identity": ["producer_epoch", "frame_seq", "timestamp_ns"],
+    "identity": [
+      "producer_epoch",
+      "frame_seq",
+      "timestamp_ns"
+    ],
     "history_slots": 16,
     "future_truth_included": false,
-    "available_fields": ["target_world_pose", "target_linear_velocity", "target_angular_velocity", "armor_slots", "armor_ids", "armor_visibility", "projected_armor_geometry", "rune_state"]
+    "available_fields": [
+      "target_world_pose",
+      "target_linear_velocity",
+      "target_angular_velocity",
+      "armor_slots",
+      "armor_ids",
+      "armor_visibility",
+      "projected_armor_geometry",
+      "rune_state"
+    ]
   },
   "fixed_calibration_file": "camera-calibration.json",
   "offline_exports": {
@@ -61,25 +77,56 @@
     "set_range_target_geometry",
     "set_rune_state",
     "set_rune_scenario",
-    "get_big_rune_score"
+    "get_big_rune_score",
+    "set_capture_scenario",
+    "get_capture_scenario",
+    "reset_capture_scenario"
   ],
   "learning_profile": {
     "linux_only": true,
-    "supported_scenes": ["shooting_range", "energy"],
-    "unsupported_scenes": ["armor", "outpost"],
+    "supported_scenes": [
+      "shooting_range",
+      "energy"
+    ],
+    "unsupported_scenes": [
+      "armor",
+      "outpost"
+    ],
     "rune_scenario": {
-      "modes": ["small", "large"],
-      "motion": ["rule", "static"],
-      "static_leaf_states": ["deactivated", "activating", "activated", "completed"],
+      "modes": [
+        "small",
+        "large"
+      ],
+      "motion": [
+        "rule",
+        "static"
+      ],
+      "static_leaf_states": [
+        "deactivated",
+        "activating",
+        "activated",
+        "completed"
+      ],
       "rule_driven_leaves": "simulator-owned",
       "rotation_direction": "red face clockwise or counter_clockwise; blue face is opposite"
     },
     "big_rune_score": {
-      "teams": ["red", "blue"],
+      "teams": [
+        "red",
+        "blue"
+      ],
       "applies_to": "valid hits on active large-rune leaves in rule-driven mode",
       "effective_detection_diameter_mm": 300,
       "rings": "1 through 10; 10 is centre and 1 is outermost",
-      "returned_fields": ["run_id", "run_active", "activated_arms", "average_ring", "last_ring", "last_radius_mm", "last_target"]
+      "returned_fields": [
+        "run_id",
+        "run_active",
+        "activated_arms",
+        "average_ring",
+        "last_ring",
+        "last_radius_mm",
+        "last_target"
+      ]
     },
     "preferred_cxx_facade": "ContestClient"
   },
@@ -93,7 +140,8 @@
     "tcp_image",
     "scene_control",
     "big_rune_score",
-    "runtime_capabilities"
+    "runtime_capabilities",
+    "learning_capture_scenario"
   ],
   "unsupported_interfaces": [
     "camera_calibration_setter",
@@ -102,5 +150,19 @@
     "trajectory_prediction_result_upload",
     "inference_model_management"
   ],
-  "consumers": ["auto-aim", "energy-buff"]
+  "consumers": [
+    "auto-aim",
+    "energy-buff"
+  ],
+  "capture_scenario": {
+    "schema": "daedalus.capture-scenario/1",
+    "schema_file": "schemas/capture-scenario-v1.schema.json",
+    "learning_only": true,
+    "scene": "shooting_range",
+    "camera_mode": "detached_capture_fixture",
+    "fixed_intrinsics": true,
+    "physical_exposure_integration": false,
+    "physical_motion_blur": false,
+    "seed_semantics": "identifier for explicit collector-expanded settings; no bitwise GPU determinism guarantee"
+  }
 }

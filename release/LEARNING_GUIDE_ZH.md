@@ -1,4 +1,4 @@
-# Daedalus 1.4.0-learning-r2（Linux x86_64）
+# Daedalus 1.4.0-learning-r3（Linux x86_64）
 
 这是从最新比赛版 `1.3.1-contest-r2` 派生的实验室学习版本。它保留靶场、能量机关、
 键盘/鼠标车辆控制、SDK 云台/开火控制、装甲板命中判定和大小能量机关；但它**绝不用于
@@ -35,8 +35,8 @@ daedalus-learning start --visible
 可视模式中，窗口获得焦点后可用 `W/A/S/D` 移动、左 `Shift` 加速、方向键或右键拖动
 控制云台、`Space` 发射；靶场的 `Q/E` 转底盘，能量机关的 `Q/E` 切换小/大能量机关。
 
-`1.4.0-learning-r2` 修复了 r1 将 `performance` 误判为可视模式的问题。
-SDK 保持 `1.4.0-learning-r1`，TCP v1 / SHM v7 / ABI revision 2 不变。
+`1.4.0-learning-r3` 修复了 r1 将 `performance` 误判为可视模式的问题。
+SDK 保持 `1.4.0-learning-r3`，TCP v1 / SHM v7 / ABI revision 2 不变。
 
 ## 同曝光真值 SDK
 
@@ -84,3 +84,7 @@ DAEDALUS_LEARNING_TRUTH=0 daedalus-learning start
 ```
 
 关闭后真值计数为零，但同曝光姿态历史仍保留，便于使用同一 SDK 程序验证图像同步。
+
+## 3D capture scenarios (learning r3)
+
+Use the SDK CaptureScenario/setCaptureScenario API for explicit target3/camera world poses, height differences and rendered lighting. See docs/CAPTURE_SCENARIO.md (package) and schemas/capture-scenario-v1.schema.json. Fixed intrinsics and exposure identity remain unchanged. Camera is a detached capture fixture; physical exposure integration/motion blur are not implemented.

@@ -170,11 +170,20 @@ struct PendingSceneResponse {
     not_before_frame_seq: u64,
 }
 
+#[derive(Debug)]
+struct PendingCaptureResponse {
+    peer: SocketAddr,
+    request: SceneControlRequest,
+    revision: u64,
+    not_before_frame_seq: u64,
+}
+
 #[derive(Resource, Debug, Default)]
 pub(crate) struct SceneControlRuntime {
     session_id: Option<String>,
     frame_seq: u64,
     pending_scene: Option<PendingSceneResponse>,
+    pending_capture: Option<PendingCaptureResponse>,
 }
 
 #[derive(Default)]
@@ -200,6 +209,7 @@ pub fn receive_scene_control_commands(
     mut scene_state: ResMut<AutoAimSceneState>,
     mut range_state: ResMut<ShootingRangeControlState>,
     mut rune_control: ResMut<ManualPowerRuneControlState>,
+    mut capture_scenario: ResMut<crate::capture_scenario::CaptureScenarioState>,
     rune_scores: Res<BigRuneScores>,
     mut runes: Query<(
         &mut PowerRune,
@@ -260,6 +270,8 @@ pub fn receive_scene_control_commands(
             } else {
                 runtime.session_id = Some(request.session_id.clone());
                 runtime.pending_scene = None;
+                runtime.pending_capture = None;
+                capture_scenario.clear();
                 range_state.reset_target_geometry();
                 send_ok(
                     &transport,
@@ -298,6 +310,80 @@ pub fn receive_scene_control_commands(
             Some(_) => {}
         }
 
+        if matches!(
+            request.op.as_str(),
+            "set_capture_scenario" | "reset_capture_scenario" | "get_capture_scenario"
+        ) {
+            if !crate::distribution::is_learning_release() {
+                send_status(
+                    &transport,
+                    datagram.peer,
+                    &request,
+                    ResponseStatus::Unsupported,
+                    runtime.frame_seq,
+                    "capture scenarios are available only in the learning distribution",
+                );
+                continue;
+            }
+            if request.op == "get_capture_scenario" {
+                send_ok_data(
+                    &transport,
+                    datagram.peer,
+                    &request,
+                    runtime.frame_seq,
+                    "capture scenario state",
+                    capture_scenario.describe(),
+                );
+                continue;
+            }
+            if scene_state.current != AutoAimSceneMode::ShootingRange
+                || runtime.pending_scene.is_some()
+                || runtime.pending_capture.is_some()
+            {
+                send_status(
+                    &transport,
+                    datagram.peer,
+                    &request,
+                    ResponseStatus::NotReady,
+                    runtime.frame_seq,
+                    "shooting_range must be ready with no pending scene/scenario change",
+                );
+                continue;
+            }
+            if request.op == "reset_capture_scenario" {
+                capture_scenario.clear();
+            } else {
+                let config = serde_json::from_value::<crate::capture_scenario::CaptureScenario>(
+                    Value::Object(request.args.clone()),
+                )
+                .map_err(|e| format!("invalid capture scenario: {e}"))
+                .and_then(|cfg| {
+                    cfg.validate()?;
+                    Ok(cfg)
+                });
+                match config {
+                    Ok(cfg) => capture_scenario.set(cfg),
+                    Err(message) => {
+                        send_status(
+                            &transport,
+                            datagram.peer,
+                            &request,
+                            ResponseStatus::InvalidRequest,
+                            runtime.frame_seq,
+                            message,
+                        );
+                        continue;
+                    }
+                }
+            }
+            runtime.pending_capture = Some(PendingCaptureResponse {
+                peer: datagram.peer,
+                request,
+                revision: capture_scenario.revision,
+                not_before_frame_seq: runtime.frame_seq.saturating_add(1),
+            });
+            continue;
+        }
         match request.op.as_str() {
             "status" => send_ok(
                 &transport,
@@ -392,6 +478,8 @@ pub fn receive_scene_control_commands(
                 } else {
                     let expected_generation = scene_state.generation().saturating_add(1);
                     range_state.reset_target_geometry();
+                    capture_scenario.clear();
+                    runtime.pending_capture = None;
                     scene_state.request(mode);
                     runtime.pending_scene = Some(PendingSceneResponse {
                         peer: datagram.peer,
@@ -418,6 +506,8 @@ pub fn receive_scene_control_commands(
                 let expected_generation = scene_state.generation().saturating_add(1);
                 let expected_mode = scene_state.current;
                 range_state.reset_target_geometry();
+                capture_scenario.clear();
+                runtime.pending_capture = None;
                 scene_state.force_rebuild_current();
                 runtime.pending_scene = Some(PendingSceneResponse {
                     peer: datagram.peer,
@@ -572,12 +662,40 @@ pub fn complete_scene_control_commands(
     transport: Option<Res<SceneControlTransport>>,
     mut runtime: ResMut<SceneControlRuntime>,
     scene_state: Res<AutoAimSceneState>,
+    capture_scenario: Res<crate::capture_scenario::CaptureScenarioState>,
+    #[cfg(feature = "talos")] frame_stamp: Option<Res<crate::talos::capture::TalosFrameStamp>>,
     runes: Query<(), With<PowerRune>>,
     range_targets: Query<(), With<ShootingRangeTarget>>,
 ) {
     let Some(transport) = transport else {
         return;
     };
+    let capture_complete = runtime.pending_capture.as_ref().is_some_and(|p| {
+        runtime.frame_seq >= p.not_before_frame_seq
+            && capture_scenario.revision == p.revision
+            && capture_scenario.applied()
+    });
+    if capture_complete {
+        let pending = runtime
+            .pending_capture
+            .take()
+            .expect("checked capture completion");
+        #[cfg(feature = "talos")]
+        let applied_seq = frame_stamp
+            .as_ref()
+            .map(|s| s.frame_seq)
+            .unwrap_or(runtime.frame_seq);
+        #[cfg(not(feature = "talos"))]
+        let applied_seq = runtime.frame_seq;
+        send_ok_data(
+            &transport,
+            pending.peer,
+            &pending.request,
+            applied_seq,
+            "capture scenario applied",
+            capture_scenario.describe(),
+        );
+    }
     let completed = runtime.pending_scene.as_ref().is_some_and(|pending| {
         let entities_ready = match pending.expected_mode {
             AutoAimSceneMode::Energy => runes.iter().next().is_some(),

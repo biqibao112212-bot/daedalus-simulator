@@ -117,4 +117,7 @@ ClientResult<std::uint64_t> ContestClient::sendAim(
   return gimbal_client_.sendTracked(command);
 }
 
+ClientResult<SceneControlResponse> ContestClient::setCaptureScenario(const CaptureScenario& scenario){return scene_client_.setCaptureScenario(scenario);}
+ClientResult<SceneControlResponse> ContestClient::resetCaptureScenario(){return scene_client_.resetCaptureScenario();}
+
 }  // namespace daedalus::sim::sdk::v1

@@ -188,3 +188,7 @@
 - Build-retention validation must show no repository-local build directory
   outside `target/x86_64-unknown-linux-gnu/release` and
   `build/release/linux-x86_64`; the build script must reuse a matching stamp.
+
+## Learning r3 capture interface (2026-10-22)
+
+Learning r3 implementation and SDK validation are in progress. Typed SDK9/9 passed; Rust type check initially found a mutability error that is fixed. Clean committed native Release tests, T4 render/identity/lighting/reset validation, performance evidence and immutable packaging are still required. No new package or consumer lock is claimed yet.

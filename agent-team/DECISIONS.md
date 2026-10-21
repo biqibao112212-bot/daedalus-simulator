@@ -288,3 +288,7 @@
     exit. Off-screen capture, SDK control and frame-matched learning truth
     remain enabled. r1 packages are immutable; r2 retains SDK 1.4.0-learning-r1
     and the existing transport ABI.
+
+## Learning r3 capture interface (2026-10-22)
+
+Capture scenarios are explicit learning-only detached 3D fixtures, not mechanical gimbal or navigation results. Camera/target FLU pose, light settings and seed identifier are recorded; no hidden randomization, shutter integration or physical motion blur is claimed. Original r2 packages/assets and consumer model weights are protected. Publish through a new learning Release/SDK, then let consumers update their own locks.

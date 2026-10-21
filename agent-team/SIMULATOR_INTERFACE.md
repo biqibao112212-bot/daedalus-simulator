@@ -48,3 +48,10 @@ target_link_libraries(my_consumer PRIVATE DaedalusSimSdk::DaedalusSimSdk)
 - 图像性能模式：`DAEDALUS_TALOS_IMAGE_TRANSPORT=tcp`，默认监听 `0.0.0.0:5602`；消费者使用 latest-only TCP 接收器。
 - 文件图像模式：只作兼容与同系统调试。1440×1080 跨 Windows/WSL 会因读取期间槽位更新而大量拒帧，不得作为默认配置。
 - 场景控制：`5603/udp`，协议 `daedalus.scene-control/1`；详细操作见 `SCENARIO_CONTROL.md`。
+
+## Learning 1.4.0 r3 capture fixture
+
+The learning-only `set_capture_scenario`, `get_capture_scenario`, and
+`reset_capture_scenario` operations extend the existing scene-control/2 envelope.
+See [capture fixture contract](../docs/CAPTURE_SCENARIO.md) for world-FLU poses, real rendered lighting, delayed frame acknowledgment,
+and unsupported physical exposure/motion blur. No SHM structure changes.

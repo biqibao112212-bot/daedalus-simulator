@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <cctype>
 #include <cmath>
+#include <iomanip>
 #include <cstdlib>
 #include <limits>
 #include <sstream>
@@ -339,6 +340,26 @@ ClientResult<std::string> encodeRangeTargetGeometryArgs(
   return ClientResult<std::string>::success(json.str());
 }
 
+ClientResult<std::string> encodeCaptureScenarioArgs(const CaptureScenario& v) {
+  auto failure=[](){return ClientResult<std::string>::failure(ClientError::InvalidArgument,"invalid capture scenario");};
+  auto finite=[](const std::array<float,3>& a){for(float x:a)if(!std::isfinite(x))return false;return true;};
+  for(const auto& a:{v.camera_position_world_m,v.camera_look_at_world_m,v.target_position_world_m,v.target_rpy_deg,v.ambient_rgb,v.light_direction_world,v.directional_rgb})if(!finite(a))return failure();
+  if(v.target!=3||!std::isfinite(v.camera_roll_deg)||std::abs(v.camera_roll_deg)>180||v.camera_position_world_m[2]<.05F)return failure();
+  for(const auto& a:{v.camera_position_world_m,v.target_position_world_m})if(std::abs(a[0])>30||std::abs(a[1])>30||a[2]<0||a[2]>3)return failure();
+  for(float a:v.target_rpy_deg)if(std::abs(a)>180)return failure();
+  float d=0,l=0;for(int k=0;k<3;++k){float x=v.camera_look_at_world_m[k]-v.camera_position_world_m[k];d+=x*x;l+=v.light_direction_world[k]*v.light_direction_world[k];}
+  if(d<.0025F||l<1e-8F||!std::isfinite(v.ambient_brightness)||v.ambient_brightness<0||v.ambient_brightness>5000||!std::isfinite(v.directional_illuminance_lux)||v.directional_illuminance_lux<0||v.directional_illuminance_lux>200000)return failure();
+  for(const auto& a:{v.ambient_rgb,v.directional_rgb})for(float x:a)if(x<0||x>1)return failure();
+  std::ostringstream j;j<<std::setprecision(9);
+  auto vec=[&j](const char* key,const std::array<float,3>& a){j<<",\""<<key<<"\":["<<a[0]<<','<<a[1]<<','<<a[2]<<']';};
+  j<<"{\"seed\":"<<v.seed<<",\"target\":"<<unsigned(v.target);
+  vec("camera_position_world_m",v.camera_position_world_m);vec("camera_look_at_world_m",v.camera_look_at_world_m);
+  j<<",\"camera_roll_deg\":"<<v.camera_roll_deg;vec("target_position_world_m",v.target_position_world_m);vec("target_rpy_deg",v.target_rpy_deg);
+  j<<",\"ambient_brightness\":"<<v.ambient_brightness;vec("ambient_rgb",v.ambient_rgb);
+  j<<",\"directional_illuminance_lux\":"<<v.directional_illuminance_lux;vec("light_direction_world",v.light_direction_world);vec("directional_rgb",v.directional_rgb);
+  j<<",\"shadows\":"<<(v.shadows?"true":"false")<<'}';return ClientResult<std::string>::success(j.str());
+}
+
 ClientResult<std::string> encodeRuneStateArgs(const RuneState& state) {
   const char* mode = state.mode == RuneMode::Small
                          ? "small"
@@ -572,6 +593,14 @@ ClientResult<SceneControlResponse> SceneControlClient::setRangeTargetGeometry(
       args.status.error, args.status.message);
   return setRangeTargetGeometry(*args.value);
 }
+ClientResult<SceneControlResponse> SceneControlClient::setCaptureScenario(const CaptureScenario& scenario) {
+  const auto args=encodeCaptureScenarioArgs(scenario);if(!args)return ClientResult<SceneControlResponse>::failure(args.status.error,args.status.message);
+  return setCaptureScenario(*args.value);
+}
+ClientResult<SceneControlResponse> SceneControlClient::setCaptureScenario(const std::string& args_json){return request("set_capture_scenario",args_json);}
+ClientResult<SceneControlResponse> SceneControlClient::getCaptureScenario(){return request("get_capture_scenario");}
+ClientResult<SceneControlResponse> SceneControlClient::resetCaptureScenario(){return request("reset_capture_scenario");}
+
 ClientResult<SceneControlResponse> SceneControlClient::setRuneState(
     const std::string& args_json) {
   return request("set_rune_state", args_json);

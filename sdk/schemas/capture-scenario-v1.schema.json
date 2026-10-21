@@ -1,0 +1,121 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "daedalus.capture-scenario/1",
+  "title": "Learning-only capture scenario arguments",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "seed",
+    "target",
+    "camera_position_world_m",
+    "camera_look_at_world_m",
+    "camera_roll_deg",
+    "target_position_world_m",
+    "target_rpy_deg",
+    "ambient_brightness",
+    "ambient_rgb",
+    "directional_illuminance_lux",
+    "light_direction_world",
+    "directional_rgb",
+    "shadows"
+  ],
+  "properties": {
+    "seed": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 18446744073709551615
+    },
+    "target": {
+      "const": 3
+    },
+    "camera_position_world_m": {
+      "$ref": "#/$defs/position"
+    },
+    "camera_look_at_world_m": {
+      "$ref": "#/$defs/vector"
+    },
+    "camera_roll_deg": {
+      "type": "number",
+      "minimum": -180,
+      "maximum": 180
+    },
+    "target_position_world_m": {
+      "$ref": "#/$defs/position"
+    },
+    "target_rpy_deg": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+        "type": "number",
+        "minimum": -180,
+        "maximum": 180
+      }
+    },
+    "ambient_brightness": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 5000
+    },
+    "ambient_rgb": {
+      "$ref": "#/$defs/rgb"
+    },
+    "directional_illuminance_lux": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 200000
+    },
+    "light_direction_world": {
+      "$ref": "#/$defs/vector"
+    },
+    "directional_rgb": {
+      "$ref": "#/$defs/rgb"
+    },
+    "shadows": {
+      "type": "boolean"
+    }
+  },
+  "$defs": {
+    "vector": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+        "type": "number"
+      }
+    },
+    "rgb": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1
+      }
+    },
+    "position": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "prefixItems": [
+        {
+          "type": "number",
+          "minimum": -30,
+          "maximum": 30
+        },
+        {
+          "type": "number",
+          "minimum": -30,
+          "maximum": 30
+        },
+        {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 3
+        }
+      ]
+    }
+  },
+  "description": "World FLU metres, target rpy degrees. SDK additionally validates camera height>=0.05m, look-at distance>=0.05m, nonzero light direction and finite values."
+}

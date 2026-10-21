@@ -1,6 +1,7 @@
 #![allow(dead_code)]
 mod auto_gen;
 mod capture;
+mod capture_scenario;
 mod components;
 mod config;
 #[cfg(feature = "talos")]
@@ -521,6 +522,7 @@ fn main() {
         .init_resource::<ChassisObservationFrame>()
         .init_resource::<PreviousKinematicState>()
         .init_resource::<ShootingRangeControlState>()
+        .init_resource::<capture_scenario::CaptureScenarioState>()
         .init_resource::<ShootingRangeDebugPanelState>()
         .init_resource::<ShootingRangeDebugProcessState>()
         .insert_resource(truth_gimbal_config)
@@ -665,6 +667,13 @@ fn main() {
         )
         .add_systems(PostUpdate, uav_launch.after(TransformSystems::Propagate))
         .add_systems(FixedUpdate, projectile_aerodynamics);
+
+    app.add_systems(
+        Update,
+        capture_scenario::apply_capture_scenario
+            .after(GameplaySystems::Camera)
+            .before(capture::sync_capture_camera),
+    );
 
     if !disable_performance_ui && !distribution::is_locked() {
         app.add_systems(

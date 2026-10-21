@@ -186,3 +186,7 @@ evidence only.
   its reproducible interpretation explicit: ten equal 15 mm radial bands,
   centre=10 and outer edge=1. This is implementation-defined mapping, not an
   assertion that the rule text specifies those exact boundaries.
+
+## Learning r3 capture interface (2026-10-22)
+
+Approved 2026-10-22: learning r3 adds public capture scenario configuration for target3/camera world pose and height plus rendered lighting, derived only from learning r2 commit48240c3. Remote owner checkout is /root/gpufree-data/aim-prediction/repos/daedalus-simulator, branch release/learning-linux-1.4.0-r3. Navigation/radar changes in the canonical desktop checkout remain unrelated. No consumer implementation is copied here.

@@ -1,7 +1,7 @@
 {
   "product": "daedalus-simulator",
-  "version": "1.4.0-learning-r2",
-  "sdk_version": "1.4.0-learning-r1",
+  "version": "1.4.0-learning-r3",
+  "sdk_version": "1.4.0-learning-r3",
   "presentation": {
     "default_mode": "performance",
     "performance_creates_window": false,
@@ -21,7 +21,11 @@
   "physics_hz": 250,
   "ballistics": {
     "projectile_speed_mps": 25.0,
-    "gravity_world_mps2": [0.0, -9.81, 0.0],
+    "gravity_world_mps2": [
+      0.0,
+      -9.81,
+      0.0
+    ],
     "aerodynamic_drag_enabled": false,
     "projectile_diameter_m": 0.017,
     "projectile_mass_kg": 0.0032,
@@ -47,8 +51,14 @@
   "future_truth_included": false,
   "learning_profile": {
     "linux_only": true,
-    "supported_scenes": ["shooting_range", "energy"],
-    "unsupported_scenes": ["armor", "outpost"],
+    "supported_scenes": [
+      "shooting_range",
+      "energy"
+    ],
+    "unsupported_scenes": [
+      "armor",
+      "outpost"
+    ],
     "online_ground_truth": {
       "enabled_by_default": true,
       "disable_environment_variable": "DAEDALUS_LEARNING_TRUTH=0",
@@ -56,7 +66,16 @@
       "identity": "producer_epoch + frame_seq + timestamp_ns",
       "history_slots": 16,
       "future_truth_included": false,
-      "fields": ["target_pose", "target_velocity", "target_angular_velocity", "armor_slots", "armor_id", "visibility", "armor_geometry", "rune_state"]
+      "fields": [
+        "target_pose",
+        "target_velocity",
+        "target_angular_velocity",
+        "armor_slots",
+        "armor_id",
+        "visibility",
+        "armor_geometry",
+        "rune_state"
+      ]
     },
     "big_rune_score": {
       "sdk_method": "ContestClient::getBigRuneScore",
@@ -90,5 +109,16 @@
       "future_truth_included": false
     }
   },
-  "inference_payload_included": false
+  "inference_payload_included": false,
+  "capture_scenario": {
+    "schema": "daedalus.capture-scenario/1",
+    "schema_file": "schemas/capture-scenario-v1.schema.json",
+    "learning_only": true,
+    "scene": "shooting_range",
+    "camera_mode": "detached_capture_fixture",
+    "fixed_intrinsics": true,
+    "physical_exposure_integration": false,
+    "physical_motion_blur": false,
+    "seed_semantics": "identifier for explicit collector-expanded settings; no bitwise GPU determinism guarantee"
+  }
 }

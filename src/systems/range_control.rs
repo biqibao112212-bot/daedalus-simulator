@@ -1810,6 +1810,7 @@ fn solve_truth_gimbal_command(
 pub fn apply_shooting_range_truth_gimbal(
     exposure_stamp: Res<ExposureWallTimestamp>,
     scene_state: Res<AutoAimSceneState>,
+    capture_scenario: Res<crate::capture_scenario::CaptureScenarioState>,
     config: Res<ShootingRangeTruthGimbalConfig>,
     mut stats: ResMut<ShootingRangeTruthGimbalStats>,
     targets: Query<(&ShootingRangeTarget, &Transform), (Without<Controlled>, Without<MainCamera>)>,
@@ -1828,6 +1829,9 @@ pub fn apply_shooting_range_truth_gimbal(
     >,
     mut cameras: Query<&mut Transform, (With<MainCamera>, Without<Controlled>)>,
 ) {
+    if capture_scenario.config.is_some() {
+        return;
+    }
     let Some(target_number) = config.target_number else {
         return;
     };
@@ -1885,17 +1889,48 @@ pub fn apply_shooting_range_truth_gimbal(
 pub fn apply_shooting_range_target_motion(
     exposure_stamp: Res<ExposureWallTimestamp>,
     mut state: ResMut<ShootingRangeControlState>,
+    mut scenario: ResMut<crate::capture_scenario::CaptureScenarioState>,
+    mut scenario_baselines: Local<HashMap<Entity, (u64, Vec3, Quat, Vec3)>>,
     mut wall_poses: Local<HashMap<Entity, RangeTargetWallPose>>,
     mut targets: Query<(
         Entity,
-        &ShootingRangeTarget,
+        &mut ShootingRangeTarget,
         &mut Transform,
         &mut LinearVelocity,
         &mut AngularVelocity,
     )>,
 ) {
     let now_s = exposure_stamp.timestamp_ns as f64 * 1e-9;
-    for (entity, target, mut transform, mut linear_velocity, mut angular_velocity) in &mut targets {
+    for (entity, mut target, mut transform, mut linear_velocity, mut angular_velocity) in
+        &mut targets
+    {
+        let baseline = scenario_baselines.entry(entity).or_insert((
+            u64::MAX,
+            transform.translation,
+            transform.rotation,
+            target.origin,
+        ));
+        if baseline.0 != scenario.revision {
+            if let Some(cfg) = scenario
+                .config
+                .as_ref()
+                .filter(|c| c.target == target.kind.number())
+            {
+                let desired = cfg.target_transform();
+                transform.translation = desired.translation;
+                transform.rotation = desired.rotation;
+                target.origin = desired.translation;
+            } else if baseline.0 != u64::MAX {
+                transform.translation = baseline.1;
+                transform.rotation = baseline.2;
+                target.origin = baseline.3;
+            }
+            baseline.0 = scenario.revision;
+            wall_poses.remove(&entity);
+        }
+        if target.kind.number() == 3 {
+            scenario.target_applied_revision = scenario.revision;
+        }
         let settings = match target.kind {
             ShootingRangeTargetKind::Armor3 => &mut state.armor_3,
             ShootingRangeTargetKind::Armor1 => &mut state.armor_1,
@@ -1921,6 +1956,7 @@ pub fn apply_shooting_range_target_motion(
         angular_velocity.0 = commanded_angular_velocity;
     }
 
+    scenario_baselines.retain(|entity, _| targets.contains(*entity));
     wall_poses.retain(|entity, _| targets.contains(*entity));
 }
 

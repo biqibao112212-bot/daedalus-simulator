@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(DaedalusSimSdk VERSION 1.3.1 LANGUAGES CXX)
+project(DaedalusSimSdk VERSION 1.4.0 LANGUAGES CXX)
 
 # MSVC emits one program database per target. /FS serializes access when
 # CMake builds multiple translation units in parallel.
@@ -34,6 +34,10 @@ if(WIN32)
 endif()
 
 if(BUILD_TESTING)
+  add_executable(daedalus_sim_sdk_capture_scenario_test tests/capture_scenario_test.cpp)
+  target_link_libraries(daedalus_sim_sdk_capture_scenario_test PRIVATE DaedalusSimSdk::DaedalusSimSdk)
+  add_test(NAME daedalus_sim_sdk_capture_scenario_test COMMAND daedalus_sim_sdk_capture_scenario_test)
+
   add_executable(daedalus_sim_sdk_layout_test tests/layout_test.cpp)
   target_link_libraries(daedalus_sim_sdk_layout_test PRIVATE
     DaedalusSimSdk::DaedalusSimSdk

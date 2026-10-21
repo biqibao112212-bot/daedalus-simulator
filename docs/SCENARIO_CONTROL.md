@@ -126,3 +126,10 @@ update to the 1.2.0 SDK and lock before sending v2 requests. Ground-truth
 fields remain ABI-compatible; distribution-locked packages may still publish
 empty ground-truth batches, so geometry validation belongs to the controlled
 research build and its evidence manifest.
+
+## Learning 1.4.0 r3 capture fixture
+
+The learning-only `set_capture_scenario`, `get_capture_scenario`, and
+`reset_capture_scenario` operations extend the existing scene-control/2 envelope.
+See [capture fixture contract](CAPTURE_SCENARIO.md) for world-FLU poses, real rendered lighting, delayed frame acknowledgment,
+and unsupported physical exposure/motion blur. No SHM structure changes.

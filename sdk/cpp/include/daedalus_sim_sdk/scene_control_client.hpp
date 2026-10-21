@@ -63,6 +63,23 @@ struct RangeTargetGeometry {
   float radial_scale = 1.0F;
 };
 
+// Learning-only detached camera/target capture fixture. World coordinates use ROS FLU.
+struct CaptureScenario {
+  std::uint64_t seed = 0;
+  std::uint8_t target = 3;
+  std::array<float,3> camera_position_world_m{5.2F,5.8F,0.35F};
+  std::array<float,3> camera_look_at_world_m{0.2F,5.8F,0.30F};
+  float camera_roll_deg = 0;
+  std::array<float,3> target_position_world_m{0.2F,5.8F,0.23F};
+  std::array<float,3> target_rpy_deg{0,0,0};
+  float ambient_brightness = 220;
+  std::array<float,3> ambient_rgb{0.92F,0.95F,1};
+  float directional_illuminance_lux = 10000;
+  std::array<float,3> light_direction_world{1,0,-1};
+  std::array<float,3> directional_rgb{0.9F,0.95F,1};
+  bool shadows = false;
+};
+
 struct RuneState {
   RuneMode mode = RuneMode::Off;
   std::vector<std::uint8_t> pending_targets;
@@ -99,6 +116,7 @@ struct BigRuneScore {
     const RangeTargetMotion& motion);
 [[nodiscard]] ClientResult<std::string> encodeRangeTargetGeometryArgs(
     const RangeTargetGeometry& geometry);
+[[nodiscard]] ClientResult<std::string> encodeCaptureScenarioArgs(const CaptureScenario& scenario);
 [[nodiscard]] ClientResult<std::string> encodeRuneStateArgs(
     const RuneState& state);
 [[nodiscard]] ClientResult<std::string> encodeRuneScenarioArgs(
@@ -137,6 +155,10 @@ class SceneControlClient {
       const std::string& args_json);
   [[nodiscard]] ClientResult<SceneControlResponse> setRangeTargetGeometry(
       const RangeTargetGeometry& geometry);
+  [[nodiscard]] ClientResult<SceneControlResponse> setCaptureScenario(const CaptureScenario& scenario);
+  [[nodiscard]] ClientResult<SceneControlResponse> setCaptureScenario(const std::string& args_json);
+  [[nodiscard]] ClientResult<SceneControlResponse> getCaptureScenario();
+  [[nodiscard]] ClientResult<SceneControlResponse> resetCaptureScenario();
   [[nodiscard]] ClientResult<SceneControlResponse> setRuneState(
       const std::string& args_json);
   [[nodiscard]] ClientResult<SceneControlResponse> setRuneState(

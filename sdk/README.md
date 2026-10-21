@@ -1,4 +1,4 @@
-# Daedalus Learning SDK 1.4.0-learning-r1（Linux x86_64）
+# Daedalus Learning SDK 1.4.0-learning-r3（Linux x86_64）
 
 实验室发行版仅交付模拟器二进制；SDK 是消费者使用模拟器的受支持接口。SDK 不包含、
 管理或加载任何自瞄推理模型。
@@ -54,7 +54,7 @@ if (!truth ||
 
 ## 固定契约
 
-- SDK：`1.4.0-learning-r1`（CMake ABI 兼容版本 `1.3.1`）
+- SDK：`1.4.0-learning-r3`（CMake ABI 兼容版本 `1.3.1`）
 - Talos SHM：`v7`，ABI revision `2`
 - 默认 TCP 图像：RGBA32 `1440×1080`；旧 SHM 图像槽：RGB24
 - TCP 图像：`127.0.0.1:5602`
@@ -149,3 +149,7 @@ auto state = metadata_reader.readGimbalState();
 
 底层协议常量仅用于 SDK 兼容和诊断。直接构造 UDP/共享内存不属于受支持用法，也不会
 获得兼容性保证。
+
+## 3D capture scenarios (learning r3)
+
+Use the SDK CaptureScenario/setCaptureScenario API for explicit target3/camera world poses, height differences and rendered lighting. See docs/CAPTURE_SCENARIO.md (package) and schemas/capture-scenario-v1.schema.json. Fixed intrinsics and exposure identity remain unchanged. Camera is a detached capture fixture; physical exposure integration/motion blur are not implemented.
