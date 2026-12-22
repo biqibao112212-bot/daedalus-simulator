@@ -18,6 +18,30 @@
 
 原始工作、作者署名和开源许可证均应被保留；本仓库不将上游工作表述为 3SE 的独立原创。关于衍生版本的完整归属说明见 [NOTICE.md](NOTICE.md)，具体改动可通过 Git 历史和 Release 记录追溯。
 
+## 当前源码版本与分支
+
+本仓库按导航、学习和比赛用途维护独立源码分支。`main` 保留 1.0.3 集成基线；获取下列版本时，请明确选择对应分支。
+
+| 用途 | 当前源码版本 | 分支与指南 |
+| --- | --- | --- |
+| 视觉导航、地形监督采集、LiDAR / IMU 融合研究 | 1.6.3 | [`release/navigation-1.5.0`](https://github.com/biqibao112212-bot/daedalus-simulator/tree/release/navigation-1.5.0) · [导航 API](https://github.com/biqibao112212-bot/daedalus-simulator/blob/release/navigation-1.5.0/docs/NAVIGATION_API.md) · [传感器契约](https://github.com/biqibao112212-bot/daedalus-simulator/blob/release/navigation-1.5.0/docs/NAVIGATION_SENSORS.md) |
+| 自瞄学习、同曝光真值与装甲板角点采集 | 1.4.0-learning-r3 | [`release/learning-linux-1.4.0-r3`](https://github.com/biqibao112212-bot/daedalus-simulator/tree/release/learning-linux-1.4.0-r3) · [学习版指南](https://github.com/biqibao112212-bot/daedalus-simulator/blob/release/learning-linux-1.4.0-r3/release/LEARNING_GUIDE_ZH.md) |
+| 比赛客户端与有界计分回合 | 1.3.1-contest-r5 | [`release/contest-linux-1.3.1`](https://github.com/biqibao112212-bot/daedalus-simulator/tree/release/contest-linux-1.3.1) · [比赛版指南](https://github.com/biqibao112212-bot/daedalus-simulator/blob/release/contest-linux-1.3.1/release/CONTEST_GUIDE_ZH.md) |
+
+导航分支保留最初的 `release/navigation-1.5.0` 名称，其当前模拟器和 SDK 版本均为 **1.6.3**。
+该版本包含低矮导航车体、可配置 LiDAR / IMU 测量、不可见边界墙回波修正，以及高密度点云的稳定快照分块读取。
+导航版、学习版默认无窗口运行，仅 `--visible` 打开预览；比赛版的启动方式见其独立指南。
+
+```bash
+# 示例：获取并构建导航版 1.6.3（Linux x86_64）
+git clone --branch release/navigation-1.5.0 https://github.com/biqibao112212-bot/daedalus-simulator.git
+cd daedalus-simulator
+bash scripts/build-release.sh
+```
+
+导航版、学习版均不可作为比赛发行包使用。各产品线的图像、真值、标定、SDK 能力及验证范围以对应分支契约和随包 `release.json` 为准。
+本次更新同步源码与版本入口；二进制 Release 单独管理。下方是 `main` 的历史集成基线说明。
+
 ## 正式仓库与发布
 
 本仓库是模拟器、公共 SDK 和正式 Release 的唯一源码所有者。自瞄与打符不再复制模拟器源码，只消费带版本的 `DaedalusSimSdk` 和发布包。
