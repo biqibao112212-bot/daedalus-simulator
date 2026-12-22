@@ -279,3 +279,27 @@ User extended local GPU development through 08:42 CST. 1.6.0 immutable package c
 - Build-retention validation must show no repository-local build directory
   outside `target/x86_64-unknown-linux-gnu/release` and
   `build/release/linux-x86_64`; the build script must reuse a matching stamp.
+
+
+## Source repository sync (2026-12-22)
+
+- User requested updating the public Daedalus simulator source repository.
+  Publish `release/navigation-1.5.0` from navigation 1.6.3 implementation
+  `bc86b520`, plus this README/context checkpoint; fast-forward the contest
+  and multiplatform source branches to their existing local heads. Learning
+  r3 is already synchronized on its independent branch.
+- `main` has five independent 1.0.3 integration commits, including fire-rate
+  and headless-loop changes. Keep that source lineage intact; update its README
+  version index separately. No force-push or unvalidated cross-line merge.
+- Navigation README now identifies each product line, 1.6.3 sensor chunking,
+  the Linux build/launcher and current SDK/image contracts. Preserve 3SE and
+  upstream attribution and AGPL-3.0.
+- Reuse existing version-bound Release/runtime evidence; this synchronization
+  changes documentation only and does not establish a new binary Release or
+  performance result. New unpublished history was checked for common credential
+  patterns and protected/bulk artifact paths (144 blobs, no findings).
+- Retention: this sync decision belongs in the owning context; source, SDK and
+  version guides are public resources. Existing formal Releases, models and
+  captures remain protected. Pre-existing unstaged radar/SRTP work, TeX drafts,
+  output/tmp and unrelated context hunks remain local and are excluded from
+  this publication checkpoint. No temporary source checkout or build was made.

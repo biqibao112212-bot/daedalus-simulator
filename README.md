@@ -12,52 +12,67 @@
 
 </div>
 
-## 来源与维护
+## 来源与维护声明
 
-本模拟器由 3SE 战队维护，基于 [Blackjack200/bevy_robomaster_simulator](https://github.com/Blackjack200/bevy_robomaster_simulator)
-的开源工作发展而来，保留原作者署名和 AGPL-3.0 许可证。归属说明见 [NOTICE.md](NOTICE.md)。
+本仓库是由 **3SE 战队**持续维护、适配和改进的 Daedalus 模拟器版本，基于 [Blackjack200/bevy_robomaster_simulator](https://github.com/Blackjack200/bevy_robomaster_simulator) 的公开开源工作发展而来。3SE 的工作包括将模拟器整理为独立发布仓库、维护公共 SDK 与版本契约、完善场景控制、性能与发布流程，以及针对自身研发需求的持续工程改进。
 
-## 当前 1.4 学习版
+原始工作、作者署名和 AGPL-3.0 开源许可证均应被保留；本仓库不将上游工作表述为 3SE 的独立原创。关于衍生版本的完整归属说明见 [NOTICE.md](NOTICE.md)，具体改动可通过 Git 历史和 Release 记录追溯。
 
-源码分支：[`release/learning-linux-1.4.0`](https://github.com/biqibao112212-bot/daedalus-simulator/tree/release/learning-linux-1.4.0)。
-本分支为 Linux x86_64 学习版 `1.4.0-learning-r2`，仅提供靶场和能量机关，开放同曝光真值，不能用于比赛。
+## 当前源码与版本选择
 
-默认和 `--performance` 模式均在后台无窗口运行，不需要显示服务；图像继续通过离屏相机和 SDK/TCP 输出。
-只有 `--visible` 打开可视窗口。r2 修复了 r1 将显式高性能模式回退成可视模式的问题。
+本分支当前对应 **导航研究版 1.6.3**，模拟器与 SDK 版本均为 `1.6.3`，默认构建目标为 Linux x86_64。
+学习版、比赛版和导航版分别维护，请根据用途选择源码分支；各分支的版本号属于各自产品线。
+
+| 用途 | 当前源码版本 | 分支 | 使用说明 |
+| --- | --- | --- | --- |
+| 视觉导航、地形采集与融合传感器研究 | 1.6.3 | [`release/navigation-1.5.0`](https://github.com/biqibao112212-bot/daedalus-simulator/tree/release/navigation-1.5.0) | [导航 API](docs/NAVIGATION_API.md)、[LiDAR / IMU](docs/NAVIGATION_SENSORS.md) |
+| 自瞄学习、同曝光真值与装甲板角点采集 | 1.4.0-learning-r3 | [`release/learning-linux-1.4.0-r3`](https://github.com/biqibao112212-bot/daedalus-simulator/tree/release/learning-linux-1.4.0-r3) | [学习版指南](https://github.com/biqibao112212-bot/daedalus-simulator/blob/release/learning-linux-1.4.0-r3/release/LEARNING_GUIDE_ZH.md) |
+| 比赛客户端与有界计分回合 | 1.3.1-contest-r5 | [`release/contest-linux-1.3.1`](https://github.com/biqibao112212-bot/daedalus-simulator/tree/release/contest-linux-1.3.1) | [比赛版指南](https://github.com/biqibao112212-bot/daedalus-simulator/blob/release/contest-linux-1.3.1/release/CONTEST_GUIDE_ZH.md) |
+
+`release/navigation-1.5.0` 保留原分支名，其当前源码已更新到 1.6.3。`main` 保留独立的 1.0.3 集成基线；获取导航版、学习版或比赛版时，请明确选择表中的分支。导航版和学习版均不可作为比赛发行包使用。
+源码分支的更新与二进制 Release 的发布分开管理；正式包的源码版本、能力及验证范围以随包 `release.json` 和证据文件为准。
+
+## 导航版 1.6.3
+
+- 原生场景：Normal Map、Shooting Range、Energy Mechanism 和 Outpost。
+- 默认及 `--performance` 模式无前台窗口，无需显示服务；离屏图像继续通过公共 SDK 输出，`--visible` 打开预览窗口。
+- 提供带命令超时保护的连续车体控制、回合初始化、独立视角采样，以及同曝光 RGB / 地形监督数据导出。
+- 默认使用低矮导航测试车体，机械标定为 v2；原始车体仍可选。几何与使用限制见[低矮车体说明](docs/NAVIGATION_LOW_CLEARANCE.md)。
+- 提供默认关闭、显式启用的近似 LiDAR / IMU 测量。1.6.1 排除了不可见边界墙的激光回波；1.6.2 增加采样密度配置；1.6.3 通过稳定扫描快照和分块读取支持完整高密度点云。
+- 传感器包契约为 `daedalus.navigation-sensors/2`；TCP v1、SHM v7 和 SDK ABI r2 保持不变。在线目标 / 能量机关真值继续锁定，离线监督数据需显式启用。
+
+LiDAR 的射线模型、实际采样率和 IMU 时序存在明确近似，见[传感器契约](docs/NAVIGATION_SENSORS.md)。
+导航 API 与坐标约定分别见[导航指南](docs/NAVIGATION_API.md)和[坐标说明](docs/NAVIGATION_COORDINATES.md)。
 
 ```bash
-# 在本分支构建 Rust 模拟器与 C++ SDK
+# 获取并构建导航版 1.6.3 的 Rust 模拟器与 C++ SDK（Linux x86_64）
+git clone --branch release/navigation-1.5.0 https://github.com/biqibao112212-bot/daedalus-simulator.git
+cd daedalus-simulator
 bash scripts/build-release.sh
-
-# 安装发行包后启动（默认在后台运行）
-daedalus-learning start --performance
-daedalus-learning status
-daedalus-learning frame
-daedalus-learning stop
-
-# 人工查看场景
-daedalus-learning start --visible
 ```
 
-学习版安装、后台运行和同曝光真值示例见 [学习版指南](release/LEARNING_GUIDE_ZH.md)。
-下方历史通用版本的 Windows、全地图及性能记录不代表本学习版的发布范围。
+正式 Linux 发行包在包目录中使用以下入口；源码构建流程与打包说明见 [RELEASE.md](RELEASE.md)。
+
+```bash
+# 默认无窗口运行，图像和控制仍通过 SDK 提供
+./start-simulator.sh --performance
+
+# 人工查看场景
+./start-simulator.sh --visible
+```
 
 ## 正式仓库与发布
 
-本仓库是模拟器、公共 SDK 和正式 Release 的唯一源码所有者。自瞄与打符不再复制模拟器源码，只消费带版本的 `DaedalusSimSdk` 和发布包。
+本仓库是模拟器、公共 SDK 和正式 Release 的唯一源码所有者。算法消费者通过带版本的 `DaedalusSimSdk` 和发布包接入。
 
-- 固定基线：RGB24 `1440×1080`、物理 `250 Hz`、高性能采集上限 `200 Hz`；
-- 默认高性能模式：DX12 离屏图像持续渲染，不创建主窗口、不拉起前端 debug 子进程；加 `-Visible` 进入 Vulkan 可视验收模式；
+- 当前导航版默认 TCP 图像为 RGBA32 `1440×1080`，SHM 图像契约保留 RGB24；物理目标频率为 `250 Hz`，高性能采集上限为 `200 Hz`，实际吞吐取决于配置和机器；
+- Linux 发行包默认使用 Vulkan 离屏渲染，仅 `--visible` 创建窗口；其他平台的支持范围以对应分支和发行包说明为准；
 - 正式构建、打包、标签规则见 [RELEASE.md](RELEASE.md)；
 - 完整客户端 SDK 见 [sdk/README.md](sdk/README.md)；
-- 性能实测与两种模式见 [SIMULATOR_PERFORMANCE.md](SIMULATOR_PERFORMANCE.md)。
-- 常见启动、渲染、端口、WSL、场景控制与消费者故障见 [SIMULATOR_TROUBLESHOOTING.md](SIMULATOR_TROUBLESHOOTING.md)。
+- 性能实测与两种模式见 [SIMULATOR_PERFORMANCE.md](SIMULATOR_PERFORMANCE.md)；
+- 启动、渲染、端口、WSL、场景控制与消费者故障见 [SIMULATOR_TROUBLESHOOTING.md](SIMULATOR_TROUBLESHOOTING.md)。
 
-```powershell
-Set-Location D:\仿真\repos\daedalus-simulator
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\build-release.ps1
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\package-release.ps1
-```
+下方保留项目历史功能、通用配置与开发路线；各产品线的实际开放能力以对应版本指南和契约为准。
 
 ## 🚀 功能亮点
 
